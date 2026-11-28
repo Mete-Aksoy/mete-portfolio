@@ -622,7 +622,7 @@ export default function PortfolioPage() {
         className="relative pt-28 md:pt-32 pb-0 overflow-hidden"
         style={{
           background:
-            "radial-gradient(ellipse 54% 85% at 76% 54%, rgba(10, 68, 132, 0.95) 0%, rgba(19, 91, 158, 0.68) 38%, rgba(219, 242, 252, 0) 74%), radial-gradient(circle at 60% 25%, rgba(253, 110, 136, 0.16) 0%, transparent 38%), linear-gradient(105deg, #E8F7FE 0%, #DBF2FC 45%, #3C84C2 74%, #0B4382 100%)",
+            "radial-gradient(circle at 78% 36%, rgba(253, 110, 136, 0.22) 0%, transparent 42%), radial-gradient(circle at 72% 58%, rgba(7, 45, 89, 0.14) 0%, transparent 48%), linear-gradient(180deg, #E8F7FE 0%, #DBF2FC 64%, #CBEBFA 100%)",
         }}
       >
         <div className="max-w-6xl mx-auto px-5 md:px-8">
@@ -664,28 +664,18 @@ export default function PortfolioPage() {
               </div>
             </motion.div>
 
-            {/* Right Visual: İstikbal Göklerdedir (SOLOTÜRK) seamlessly blended into sky atmosphere */}
+            {/* Right Visual: Transparent SOLOTÜRK F-16 + İstikbal Göklerdedir MKA Cutout */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.97 }}
-              animate={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.08 }}
-              className="lg:col-span-5 relative flex items-center justify-center pb-6 lg:pb-8"
+              className="lg:col-span-5 relative flex items-center justify-center pb-8 lg:pb-10"
             >
-              <div
-                className="relative w-full max-w-[380px] sm:max-w-[430px] aspect-[10/13] pointer-events-none select-none"
-                style={{
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse 66% 70% at 50% 50%, rgba(0,0,0,1) 44%, rgba(0,0,0,0.58) 70%, rgba(0,0,0,0) 96%)",
-                  maskImage:
-                    "radial-gradient(ellipse 66% 70% at 50% 50%, rgba(0,0,0,1) 44%, rgba(0,0,0,0.58) 70%, rgba(0,0,0,0) 96%)",
-                }}
-              >
-                <img
-                  src="/projects/istikbal-goklerdedir.jpg"
-                  alt="İstikbal Göklerdedir - MKA"
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
+              <img
+                src="/projects/istikbal-cutout.png"
+                alt="İstikbal Göklerdedir - MKA"
+                className="w-full max-w-[330px] sm:max-w-[380px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_18px_32px_rgba(7,45,89,0.22)]"
+              />
             </motion.div>
           </div>
         </div>
