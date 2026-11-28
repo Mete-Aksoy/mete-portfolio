@@ -16,37 +16,41 @@ html {
 }
 
 body {
-  background-color: #072D59;
-  color: #DBF2FC;
+  background-color: #DBF2FC;
+  color: #072D59;
   font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
 
 /* Fluted / Ribbed Glass Columns inspired by the reference design */
-.fluted-glass {
+.fluted-glass-panel {
   background: repeating-linear-gradient(
     90deg,
-    rgba(219, 242, 252, 0.28) 0px,
-    rgba(255, 255, 255, 0.06) 14px,
-    rgba(7, 45, 89, 0.22) 26px,
-    rgba(219, 242, 252, 0.24) 34px
+    rgba(219, 242, 252, 0.34) 0px,
+    rgba(255, 255, 255, 0.12) 12px,
+    rgba(7, 45, 89, 0.14) 22px,
+    rgba(219, 242, 252, 0.30) 30px
   );
-  backdrop-filter: blur(18px) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) saturate(145%);
-  border-left: 1px solid rgba(255, 255, 255, 0.45);
-  border-right: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: inset 0 0 30px rgba(219, 242, 252, 0.25), 0 20px 50px rgba(7, 45, 89, 0.22);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-left: 1px solid rgba(255, 255, 255, 0.55);
+  border-right: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
-  }
-  50% {
-    transform: translateY(-10px) scale(1.02);
-  }
-}
-
-.orb-animate {
-  animation: floatSlow 8s ease-in-out infinite;
+/* Seamless editorial portrait mask so figure melts organically into the atmosphere */
+.portrait-seamless-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 70%,
+    rgba(0, 0, 0, 0.55) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 70%,
+    rgba(0, 0, 0, 0.55) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
 }
