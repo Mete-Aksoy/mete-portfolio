@@ -664,21 +664,22 @@ export default function PortfolioPage() {
               </div>
             </motion.div>
 
-            {/* Right Visual: İstikbal Göklerdedir (SOLOTÜRK) */}
+            {/* Right Visual: İstikbal Göklerdedir (SOLOTÜRK) seamlessly blended into sky atmosphere */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.08 }}
-              className="lg:col-span-5 relative flex items-center justify-center pb-10 lg:pb-12"
+              initial={{ opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.08 }}
+              className="lg:col-span-5 relative flex items-center justify-center pb-6 lg:pb-8"
             >
               <div
-                className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full pointer-events-none blur-3xl opacity-45"
+                className="relative w-full max-w-[380px] sm:max-w-[430px] aspect-[10/13] pointer-events-none select-none"
                 style={{
-                  background:
-                    "radial-gradient(circle at 40% 40%, #FD6E88 0%, #072D59 85%)",
+                  WebkitMaskImage:
+                    "radial-gradient(ellipse 66% 70% at 50% 50%, rgba(0,0,0,1) 44%, rgba(0,0,0,0.58) 70%, rgba(0,0,0,0) 96%)",
+                  maskImage:
+                    "radial-gradient(ellipse 66% 70% at 50% 50%, rgba(0,0,0,1) 44%, rgba(0,0,0,0.58) 70%, rgba(0,0,0,0) 96%)",
                 }}
-              />
-              <div className="relative z-10 w-full max-w-[300px] sm:max-w-[330px] aspect-[9/14] rounded-3xl overflow-hidden border-2 border-white/75 shadow-[0_24px_60px_rgba(7,45,89,0.28)] bg-[#072D59]">
+              >
                 <img
                   src="/projects/istikbal-goklerdedir.jpg"
                   alt="İstikbal Göklerdedir - MKA"
