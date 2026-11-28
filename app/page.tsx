@@ -639,14 +639,8 @@ export default function PortfolioPage() {
                 {t.heroTag}
               </div>
 
-              <h1 className="mt-5 text-4xl sm:text-5xl md:text-[62px] leading-[1.06] tracking-tight text-[#072D59]">
-                <span className="block font-light">Muhammet</span>
-                <span
-                  className="block font-bold italic mt-1"
-                  style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
-                >
-                  Mete Aksoy
-                </span>
+              <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-[#072D59]">
+                Muhammet Mete Aksoy
               </h1>
 
               <p className="mt-5 text-base md:text-lg text-[#072D59]/80 max-w-xl leading-relaxed">
@@ -670,43 +664,27 @@ export default function PortfolioPage() {
               </div>
             </motion.div>
 
-            {/* Right Seamless Integrated Portrait Composition */}
+            {/* Right Visual: İstikbal Göklerdedir (SOLOTÜRK) */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
-              className="lg:col-span-5 relative flex items-end justify-center h-[390px] sm:h-[450px] lg:h-[480px]"
+              transition={{ duration: 0.6, delay: 0.08 }}
+              className="lg:col-span-5 relative flex items-center justify-center pb-10 lg:pb-12"
             >
-              {/* Soft Atmospheric Halo Behind Subject (Navy + Crimson + Seal Glow) */}
               <div
-                className="absolute bottom-6 w-72 h-72 sm:w-84 sm:h-84 rounded-full pointer-events-none"
+                className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full pointer-events-none blur-3xl opacity-45"
                 style={{
                   background:
-                    "radial-gradient(circle at 38% 35%, #FD6E88 0%, #3E82BE 48%, #072D59 95%)",
-                  opacity: 0.85,
-                  filter: "blur(2px)",
-                  boxShadow: "0 24px 70px rgba(7, 45, 89, 0.28)",
+                    "radial-gradient(circle at 40% 40%, #FD6E88 0%, #072D59 85%)",
                 }}
               />
-
-              {/* Subtle Architectural Fluted Glass Accent Behind Left Shoulder */}
-              <div className="fluted-glass-panel absolute left-6 sm:left-10 top-10 bottom-10 w-24 sm:w-28 rounded-2xl pointer-events-none opacity-80" />
-
-              {/* Seamless Alpha-Blended Cutout Portrait */}
-              <img
-                src="/projects/mete-hero.png"
-                alt="Muhammet Mete Aksoy"
-                className="portrait-seamless-mask relative z-10 h-[96%] w-auto object-contain object-bottom select-none pointer-events-none drop-shadow-[0_18px_36px_rgba(7,45,89,0.28)]"
-              />
-
-              {/* Subtle Crimson Rim Glow Overlay */}
-              <div
-                className="absolute inset-x-0 bottom-0 h-20 z-20 pointer-events-none"
-                style={{
-                  background:
-                    "linear-gradient(to top, #CBEBFA 0%, rgba(203, 235, 250, 0) 100%)",
-                }}
-              />
+              <div className="relative z-10 w-full max-w-[300px] sm:max-w-[330px] aspect-[9/14] rounded-3xl overflow-hidden border-2 border-white/75 shadow-[0_24px_60px_rgba(7,45,89,0.28)] bg-[#072D59]">
+                <img
+                  src="/projects/istikbal-goklerdedir.jpg"
+                  alt="İstikbal Göklerdedir - MKA"
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
             </motion.div>
           </div>
         </div>
@@ -803,7 +781,7 @@ export default function PortfolioPage() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{ duration: 0.4, delay: Math.min(idx * 0.03, 0.18) }}
-                  className="group grid md:grid-cols-12 gap-6 items-center rounded-3xl bg-white/72 backdrop-blur-xl border border-white/90 p-4 sm:p-6 shadow-[0_14px_40px_rgba(7,45,89,0.07)] hover:shadow-[0_20px_50px_rgba(7,45,89,0.13)] hover:border-[#FD6E88]/40 transition"
+                  className="group grid md:grid-cols-12 gap-6 items-center rounded-3xl bg-gradient-to-br from-[#C4E7FA]/95 via-[#D2EFFC]/90 to-[#E6E2F6]/88 backdrop-blur-xl border border-[#072D59]/14 p-4 sm:p-6 shadow-[0_14px_38px_rgba(7,45,89,0.09)] hover:shadow-[0_20px_48px_rgba(7,45,89,0.16)] hover:border-[#FD6E88]/50 transition"
                 >
                   {/* Project Image */}
                   <div className="md:col-span-5 relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#072D59] border border-[#072D59]/10 shadow-inner">
@@ -856,7 +834,7 @@ export default function PortfolioPage() {
                         {proj.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#DBF2FC]/85 text-[#072D59] border border-[#072D59]/10"
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#072D59]/10 text-[#072D59] border border-[#072D59]/12"
                           >
                             {tag}
                           </span>
