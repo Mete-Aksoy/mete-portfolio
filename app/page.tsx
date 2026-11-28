@@ -1,753 +1,1198 @@
 "use client";
-import React, { useCallback, useEffect, useState, createContext, useContext } from "react";
-import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
+
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Github,
-  Mail,
   Linkedin,
-  ExternalLink,
-  Cpu,
-  Bot,
-  Rocket,
-  Shield,
-  CheckCircle,
+  Mail,
   Phone,
+  MapPin,
+  FileText,
   Globe,
-  Radio,
-  Plane,
-  Smartphone,
-  Gamepad2,
-  Award,
-  type LucideIcon,
+  Check,
+  Copy,
+  X,
+  Menu,
+  Maximize2,
 } from "lucide-react";
-import type { Engine } from "tsparticles-engine";
-import { loadSlim } from "tsparticles-slim";
 
-// Particles sadece client-side render
-const Particles = dynamic(() => import("react-tsparticles"), { ssr: false });
+type Lang = "tr" | "en";
+type Category = "all" | "uav" | "gcs" | "hw" | "software";
 
-export type Lang = "tr" | "en";
-
-interface Translations {
-  navProjects: string;
-  navAbout: string;
-  navContact: string;
-  ctaContact: string;
-  ctaQuote: string;
-  heroTitle2: string;
-  heroRole: string;
-  heroDesc: string;
-  seeWork: string;
-  askQuote: string;
-  featuredTitle: string;
-  featuredSubtitle: string;
-  servicesTitle: string;
-  servicesSubtitle: string;
-  s1Title: string;
-  s1: string[];
-  s2Title: string;
-  s2: string[];
-  s3Title: string;
-  s3: string[];
-  aboutTitle: string;
-  aboutSubtitle: string;
-  aboutBio: string;
-  certsTitle: string;
-  certs: string[];
-  status: string;
-  openToWork: string;
-  contactTitle: string;
-  contactSubtitle: string;
-  shortForm: string;
-  direct: string;
-  quickStart: string;
-  quickStartText: string;
-  send: string;
-  sending: string;
-  submitOk: string;
-  submitFail: string;
-  footerAllRights: (y: number) => string;
+interface ProjectItem {
+  id: string;
+  category: Exclude<Category, "all">;
+  badgeTr: string;
+  badgeEn: string;
+  titleTr: string;
+  titleEn: string;
+  descTr: string;
+  descEn: string;
+  image: string;
+  tags: string[];
+  links: { labelTr: string; labelEn: string; href: string }[];
 }
 
-const dict: Record<Lang, Translations> = {
+const PROJECTS: ProjectItem[] = [
+  {
+    id: "savasan-iha",
+    category: "uav",
+    badgeTr: "Sabit Kanat İHA • Takım Kaptanı",
+    badgeEn: "Fixed-Wing UAV • Team Leader",
+    titleTr: "Alaca Savaşan İHA",
+    titleEn: "Alaca Fighter UAV",
+    descTr:
+      "Sabit kanatlı İHA için IBVS/MPC tabanlı otonom hedef takip, kamikaze dalış algoritmaları, TensorRT QR tespiti ve PX4-ROS2-Gazebo simülasyon altyapısı.",
+    descEn:
+      "IBVS/MPC autonomous target pursuit, kamikaze dive guidance, TensorRT QR detection, and multi-UAV PX4-ROS2-Gazebo simulation for fixed-wing aircraft.",
+    image: "/projects/savasan-iha.jpg",
+    tags: ["Python", "PX4", "ROS2", "Gazebo", "YOLOv8", "TensorRT"],
+    links: [
+      {
+        labelTr: "Proje Arşivi",
+        labelEn: "Project Archive",
+        href: "https://drive.google.com/drive/folders/1s7e_2SsF0p82TXY0rj4RI_ChHv_tzSeh?usp=drive_link",
+      },
+      {
+        labelTr: "Algoritma & Simülasyon",
+        labelEn: "Algorithms & Sim",
+        href: "https://drive.google.com/drive/u/0/folders/1NRYiUUpKRv_Ti12EfHXnZJlxFLEwQdU7",
+      },
+    ],
+  },
+  {
+    id: "dual-gcs",
+    category: "gcs",
+    badgeTr: "Komuta Kontrol Yazılımı",
+    badgeEn: "Command & Control Software",
+    titleTr: "Dual-UAV Yer Kontrol İstasyonu",
+    titleEn: "Dual-UAV Ground Control Station",
+    descTr:
+      "Sabit ve döner kanat İHA'ları tek ekrandan eşzamanlı yöneten; canlı TCP video akışı, YOLOv8 hedef tespiti ve dinamik görev planlama sunan masaüstü arayüzü.",
+    descEn:
+      "Desktop GCS managing fixed-wing and rotary-wing UAVs simultaneously with live TCP video, YOLOv8 target detection, and interactive mission planning.",
+    image: "/projects/dual-gcs.jpg",
+    tags: ["Python", "PyQt5", "PyMAVLink", "DroneKit", "YOLOv8"],
+    links: [
+      {
+        labelTr: "GitHub",
+        labelEn: "GitHub",
+        href: "https://github.com/Mete-Aksoy/gcs-ground-control-station",
+      },
+    ],
+  },
+  {
+    id: "drssports",
+    category: "software",
+    badgeTr: "Mobil Uygulama & Otomasyon",
+    badgeEn: "Mobile App & Automation",
+    titleTr: "DRSSports — Formula 1 Uygulaması",
+    titleEn: "DRSSports — Formula 1 App",
+    descTr:
+      "Canlı yarış takvimi, puan durumu ve seans sonuçları sunan Google Play uygulaması ile X ve Instagram için veri odaklı içerik botları.",
+    descEn:
+      "Google Play mobile app delivering live F1 schedules, standings, and session results, paired with automated X and Instagram data bots.",
+    image: "/projects/drssports.jpg",
+    tags: ["Flutter", "Dart", "Firebase", "REST API", "Google Play"],
+    links: [
+      {
+        labelTr: "Play Store",
+        labelEn: "Play Store",
+        href: "https://play.google.com/store/apps/details?id=com.drssports.drs_sports_app&pcampaignid=web_share",
+      },
+      {
+        labelTr: "Web Sitesi",
+        labelEn: "Website",
+        href: "http://drssports.com.tr/",
+      },
+    ],
+  },
+  {
+    id: "rocket-gcs",
+    category: "gcs",
+    badgeTr: "Telemetri & 3B Görselleştirme",
+    badgeEn: "Telemetry & 3D Visualization",
+    titleTr: "Rocket GCS — Roket Yer İstasyonu",
+    titleEn: "Rocket GCS — Telemetry Station",
+    descTr:
+      "Gerçek zamanlı sensör grafikleri, OpenGL 3B roket yönelim modeli, canlı Folium GPS haritası ve CRC16 doğrulamalı uçuş aşaması algılayıcı.",
+    descEn:
+      "Real-time sensor plots, OpenGL 3D rocket attitude model, live Folium GPS tracking, and CRC16-verified flight stage detection.",
+    image: "/projects/rocket-gcs.jpg",
+    tags: ["Python", "PyQt5", "OpenGL", "PyQtGraph", "CRC16"],
+    links: [
+      {
+        labelTr: "GitHub",
+        labelEn: "GitHub",
+        href: "https://github.com/Mete-Aksoy/bir_roket_tak-m-",
+      },
+    ],
+  },
+  {
+    id: "alkaboru-iha",
+    category: "uav",
+    badgeTr: "TEKNOFEST Türkiye 6.'lığı",
+    badgeEn: "TEKNOFEST 6th Place in Türkiye",
+    titleTr: "Alkabörü Serbest Görev İHA",
+    titleEn: "Alkabörü Free-Mission UAV",
+    descTr:
+      "TEKNOFEST Uluslararası İHA Yarışması'nda ~690 takım arasından Türkiye 6.'lığı elde eden döner kanat platformu; aviyonik entegrasyon ve görüntü işleme.",
+    descEn:
+      "Ranked 6th among ~690 teams in TEKNOFEST International UAV Competition; contributed to avionics integration, telemetry topology, and vision.",
+    image: "/projects/alkaboru-iha.jpg",
+    tags: ["Aviyonik", "ArduPilot", "YOLOv8", "RF Haberleşme"],
+    links: [
+      {
+        labelTr: "LinkedIn",
+        labelEn: "LinkedIn",
+        href: "https://www.linkedin.com/in/mete-aksoy-ktu-sarge",
+      },
+    ],
+  },
+  {
+    id: "elektronik-harp",
+    category: "hw",
+    badgeTr: "RF & Savunma Teknolojileri",
+    badgeEn: "RF & Defense Technologies",
+    titleTr: "Elektronik Harp & SARGE EXPO",
+    titleEn: "Electronic Warfare & SARGE EXPO",
+    descTr:
+      "GNU Radio tabanlı yön bulma/konum belirleme, RF anten sistemleri donanım liderliği ve ulusal savunma sanayi fuarı organizasyonu.",
+    descEn:
+      "Hardware team leadership on direction finding, GNU Radio signal processing, and RF antenna selection, alongside organizing SARGE EXPO.",
+    image: "/projects/elektronik-harp.jpg",
+    tags: ["GNU Radio", "Direction Finding", "RF / Anten", "Donanım"],
+    links: [
+      {
+        labelTr: "LinkedIn",
+        labelEn: "LinkedIn",
+        href: "https://www.linkedin.com/in/mete-aksoy-ktu-sarge",
+      },
+    ],
+  },
+  {
+    id: "kicad-pcb",
+    category: "hw",
+    badgeTr: "Elektronik Kart Tasarımı",
+    badgeEn: "Hardware & Circuit Design",
+    titleTr: "KiCad 9 Donanım & PCB Tasarımı",
+    titleEn: "KiCad 9 Hardware & PCB Design",
+    descTr:
+      "Şematik devre tasarımı, çift katmanlı PCB bakır yol yerleşimi, DRC/ERC elektriksel kural kontrolleri ve 3 boyutlu kart modellemesi.",
+    descEn:
+      "Schematic capture, two-layer PCB routing, DRC/ERC design rule verification, and 3D board rendering in KiCad 9.",
+    image: "/projects/kicad-pcb.jpg",
+    tags: ["KiCad 9", "Schematic", "PCB Layout", "DRC / ERC"],
+    links: [
+      {
+        labelTr: "GitHub",
+        labelEn: "GitHub",
+        href: "https://github.com/Mete-Aksoy/led-button-test",
+      },
+    ],
+  },
+  {
+    id: "pricetaker",
+    category: "software",
+    badgeTr: "Veri Otomasyonu & Makine Öğrenmesi",
+    badgeEn: "Data Automation & Machine Learning",
+    titleTr: "Price-Taker Pro & E-Ticaret ML",
+    titleEn: "Price-Taker Pro & E-Commerce ML",
+    descTr:
+      "Çoklu iş parçacığı ve SQLite ile anlık fiyat/arbitraj takibi yapan masaüstü yazılımı ve Kaggle üzerinde sayısal tahmin modelleri.",
+    descEn:
+      "Multi-threaded real-time price tracking desktop app backed by SQLite, alongside predictive ML models trained on Kaggle.",
+    image: "/projects/pricetaker.jpg",
+    tags: ["Python", "PyQt5", "SQLite3", "BeautifulSoup4", "Kaggle"],
+    links: [
+      {
+        labelTr: "GitHub",
+        labelEn: "GitHub",
+        href: "https://github.com/Mete-Aksoy/Price-Taker-pro",
+      },
+    ],
+  },
+  {
+    id: "unity-games",
+    category: "software",
+    badgeTr: "3B Simülasyon & Oyun Motoru",
+    badgeEn: "3D Simulation & Game Engine",
+    titleTr: "Unity 3D & Blender Prototipleri",
+    titleEn: "Unity 3D & Blender Prototypes",
+    descTr:
+      "C# durum makinesi, ekonomi sistemi ve mobil kontroller içeren hayatta kalma oyunu ile Blender özel pistli 3B F1 sürüş simülasyonu.",
+    descEn:
+      "Survival & Trade prototype built with C# state machines and economy scripts, plus a 3D F1 driving simulation on custom Blender tracks.",
+    image: "/projects/unity-games.jpg",
+    tags: ["Unity 3D", "C#", "Blender", "State Machine"],
+    links: [],
+  },
+];
+
+const COPY = {
   tr: {
     navProjects: "Projeler",
-    navAbout: "Hakkımda",
+    navExp: "Deneyim & Eğitim",
+    navSkills: "Yetkinlikler",
     navContact: "İletişim",
-    ctaContact: "İletişime Geç",
-    ctaQuote: "İletişim",
-    heroTitle2: "Muhammet Mete Aksoy",
-    heroRole: "Elektrik-Elektronik Mühendisliği (%100 İngilizce) | KTÜ SARGE Yönetim Kurulu Üyesi & Elektronik Harp Takım Kaptanı",
-    heroDesc:
-      "Karadeniz Teknik Üniversitesi Elektrik-Elektronik Mühendisliği (%100 İngilizce) 2. sınıf öğrencisiyim. Sabit kanat (Savaşan İHA) ve döner kanat insansız hava araçları, otonom hedef takip/kilitlenme algoritmaları, PX4-ROS2-Gazebo simülasyon ortamları, çift İHA/roket yer kontrol istasyonları (GCS) ve elektronik harp sistemleri geliştiriyorum.",
-    seeWork: "Projelerimi İncele",
-    askQuote: "İletişime Geç",
-    featuredTitle: "Projeler & Mühendislik Çalışmaları",
-    featuredSubtitle: "Savunma teknolojileri, İHA/roket sistemleri, donanım/PCB tasarımı, mobil uygulama ve veri otomasyonu",
-    servicesTitle: "Uzmanlık Alanları",
-    servicesSubtitle: "Uçtan uca mühendislik ve yazılım geliştirme yetkinlikleri",
-    s1Title: "İHA, Otonomi & Simülasyon",
-    s1: [
-      "Sabit & döner kanat aviyonik entegrasyonu",
-      "IBVS, MPC & yörünge/kuyruk takip algoritmaları",
-      "PX4, ArduPilot, ROS2 & Gazebo simülasyonu",
-      "YOLOv8 & TensorRT (Jetson Nano) görüntü işleme",
-    ],
-    s2Title: "Yer Kontrol & Elektronik Harp",
-    s2: [
-      "PyQt5, PyMAVLink & DroneKit Dual-UAV GCS",
-      "OpenGL 3B roket yönelim & Folium GPS harita",
-      "GNU Radio, yön bulma & RF haberleşme",
-      "KiCad 9.0.2 şematik, PCB layout & DRC/ERC",
-    ],
-    s3Title: "Mobil, Web & Veri Otomasyonu",
-    s3: [
-      "Dart/Flutter mobil uygulama (Google Play)",
-      "Next.js, TypeScript & Tailwind CSS web",
-      "Python, SQLite3 & BeautifulSoup4 veri akışı",
-      "Unity 3D, C# State Machine & Blender",
-    ],
-    aboutTitle: "Hakkımda",
-    aboutSubtitle: "Eğitim, liderlik ve sertifikalar",
-    aboutBio:
-      "KTÜ Elektrik-Elektronik Mühendisliği (%100 İngilizce) 2. sınıf öğrencisiyim. KTÜ Savunma ve Ar-Ge Topluluğu'nda (SARGE) Yönetim Kurulu Üyesi, Elektronik Harp Takım Kaptanı ve Alaca Savaşan İHA Takım Kaptanı olarak görev almaktayım. TEKNOFEST Uluslararası İHA Yarışması'nda Alkabörü İHA Takımı ile ~690 takım arasından Türkiye 6.'lığı elde ettik.",
-    certsTitle: "Lisanslar & Sertifikalar",
-    certs: [
-      "SHGM İHA-1 Ticari Pilot Lisansı",
-      "THK Radyo Kontrollü Model Uçak Başlangıç (B)",
-      "TÜBİTAK Millî Teknoloji Kulüpler Birliği Akademisi",
-    ],
-    status: "Durum",
-    openToWork: "Staj & Projelere Açık",
-    contactTitle: "İletişim",
-    contactSubtitle: "Staj, iş birliği veya projeler için doğrudan ulaşabilirsiniz",
-    shortForm: "Kısa Form",
-    direct: "Doğrudan Bağlantılar",
-    quickStart: "Hızlı İletişim:",
-    quickStartText: "GitHub, LinkedIn ve e-posta üzerinden tüm proje detaylarına ulaşabilirsiniz.",
-    send: "Gönder",
-    sending: "Gönderiliyor...",
-    submitOk: "Teşekkürler! Mesajın alındı, en kısa sürede dönüş yapacağım.",
-    submitFail: "Gönderim başarısız oldu. Lütfen e-postanı kontrol edip tekrar dene.",
-    footerAllRights: (y: number) => `© ${y} Muhammet Mete Aksoy. Tüm hakları saklıdır.`,
+    cvBtn: "Özgeçmiş (CV)",
+    portfolioBtn: "Teknik Portfolyo",
+    heroTag: "ELEKTRİK-ELEKTRONİK MÜHENDİSLİĞİ • SAVUNMA & OTONOM SİSTEMLER",
+    heroSub:
+      "Karadeniz Teknik Üniversitesi Elektrik-Elektronik Mühendisliği (%100 İngilizce) öğrencisi. Otonom İHA sistemleri, yer kontrol istasyonları (GCS), elektronik harp donanımları ve uçtan uca yazılım ürünleri geliştiriyorum.",
+    heroPrimaryCta: "Projeleri İncele",
+    heroSecondaryCta: "Teknik Portfolyo (PDF)",
+    stackLabel: "TEMEL TEKNOLOJİLER",
+    projectsEyebrow: "SEÇİLİ ÇALIŞMALAR",
+    projectsTitle: "Mühendislik & Yazılım Projeleri",
+    projectsDesc: "İHA otonomisi, komuta kontrol yazılımları, RF/PCB donanım ve mobil ürünler.",
+    catAll: "Tümü",
+    catUav: "İHA & Otonomi",
+    catGcs: "Yer Kontrol (GCS)",
+    catHw: "Donanım & EH",
+    catSw: "Mobil & Yazılım",
+    expEyebrow: "KARİYER & AKADEMİK GEÇMİŞ",
+    expTitle: "Liderlik, Eğitim & Lisanslar",
+    leadershipHeading: "Liderlik & Takım Görevleri",
+    eduHeading: "Eğitim",
+    certsHeading: "Lisanslar & Başarılar",
+    docsHeading: "İndirilebilir Belgeler",
+    skillsEyebrow: "TEKNİK YETKİNLİKLER",
+    skillsTitle: "Mühendislik Araçları & Altyapı",
+    contactEyebrow: "İLETİŞİM",
+    contactTitle: "Birlikte Çalışalım",
+    contactDesc: "Staj başvuruları, Ar-Ge projeleri veya teknik iş birlikleri için doğrudan ulaşabilirsiniz.",
+    formName: "Ad Soyad / Kurum",
+    formEmail: "E-posta Adresi",
+    formMsg: "Mesajınız...",
+    formSend: "Mesaj Gönder",
+    formSending: "Gönderiliyor...",
+    formOk: "Mesajınız iletildi. En kısa sürede dönüş yapacağım.",
+    formErr: "Gönderim sırasında bir hata oluştu. Lütfen e-posta ile ulaşın.",
+    copied: "Kopyalandı",
+    copyEmail: "Kopyala",
+    rights: "Tüm hakları saklıdır.",
   },
   en: {
     navProjects: "Projects",
-    navAbout: "About",
+    navExp: "Experience & Education",
+    navSkills: "Capabilities",
     navContact: "Contact",
-    ctaContact: "Contact",
-    ctaQuote: "Contact",
-    heroTitle2: "Muhammet Mete Aksoy",
-    heroRole: "Electrical & Electronics Engineering (100% English) | KTÜ SARGE Board Member & Electronic Warfare Team Leader",
-    heroDesc:
-      "I am a 2nd-year Electrical & Electronics Engineering student at Karadeniz Technical University. I develop fixed-wing (Fighter UAV) and rotary-wing UAV systems, autonomous pursuit/lock-on algorithms, PX4-ROS2-Gazebo simulation environments, Dual-UAV/Rocket Ground Control Stations (GCS), and electronic warfare hardware.",
-    seeWork: "Explore Projects",
-    askQuote: "Get in Touch",
-    featuredTitle: "Projects & Engineering Work",
-    featuredSubtitle: "Defense tech, UAV/rocket systems, PCB design, mobile apps, and data automation",
-    servicesTitle: "Core Competencies",
-    servicesSubtitle: "End-to-end engineering and software development",
-    s1Title: "UAV, Autonomy & Simulation",
-    s1: [
-      "Fixed-wing & rotary-wing avionics integration",
-      "IBVS, MPC & orbit/tail pursuit algorithms",
-      "PX4, ArduPilot, ROS2 & Gazebo simulation",
-      "YOLOv8 & TensorRT (Jetson Nano) vision",
-    ],
-    s2Title: "GCS & Electronic Warfare",
-    s2: [
-      "PyQt5, PyMAVLink & DroneKit Dual-UAV GCS",
-      "OpenGL 3D rocket attitude & Folium GPS map",
-      "GNU Radio, direction finding & RF comms",
-      "KiCad 9.0.2 schematic, PCB layout & DRC/ERC",
-    ],
-    s3Title: "Mobile, Web & Automation",
-    s3: [
-      "Dart/Flutter mobile apps (Google Play)",
-      "Next.js, TypeScript & Tailwind CSS web",
-      "Python, SQLite3 & BeautifulSoup4 pipelines",
-      "Unity 3D, C# State Machine & Blender",
-    ],
-    aboutTitle: "About",
-    aboutSubtitle: "Education, leadership & certifications",
-    aboutBio:
-      "I am a 2nd-year Electrical & Electronics Engineering student (100% English) at KTU. I serve as a Board Member, Electronic Warfare Team Leader, and Alaca Fighter UAV Team Leader at KTU Defense & R&D Society (SARGE). With Alkabörü UAV Team, we ranked 6th among ~690 teams in TEKNOFEST International UAV Competition.",
-    certsTitle: "Licenses & Certifications",
-    certs: [
-      "SHGM UAV-1 Commercial Pilot License",
-      "THK Radio Controlled Model Aircraft (B)",
-      "TÜBİTAK National Technology Clubs Academy",
-    ],
-    status: "Status",
-    openToWork: "Open to Internships & Projects",
-    contactTitle: "Contact",
-    contactSubtitle: "Reach out directly for internships or collaborations",
-    shortForm: "Short Form",
-    direct: "Direct Links",
-    quickStart: "Quick Contact:",
-    quickStartText: "Explore all repositories and project archives via GitHub and LinkedIn.",
-    send: "Send",
-    sending: "Sending...",
-    submitOk: "Thanks! I received your message and will reply soon.",
-    submitFail: "Submission failed. Please check your email and try again.",
-    footerAllRights: (y: number) => `© ${y} Muhammet Mete Aksoy. All rights reserved.`,
+    cvBtn: "Resume (CV)",
+    portfolioBtn: "Tech Portfolio",
+    heroTag: "ELECTRICAL & ELECTRONICS ENGINEERING • DEFENSE & AUTONOMOUS SYSTEMS",
+    heroSub:
+      "Electrical & Electronics Engineering (100% English) student at Karadeniz Technical University. Building autonomous UAV algorithms, ground control stations (GCS), electronic warfare hardware, and full-stack software.",
+    heroPrimaryCta: "View Projects",
+    heroSecondaryCta: "Tech Portfolio (PDF)",
+    stackLabel: "CORE TECHNOLOGIES",
+    projectsEyebrow: "SELECTED WORK",
+    projectsTitle: "Engineering & Software Projects",
+    projectsDesc: "UAV autonomy, command & control stations, RF/PCB hardware, and mobile products.",
+    catAll: "All",
+    catUav: "UAV & Autonomy",
+    catGcs: "Ground Control (GCS)",
+    catHw: "Hardware & EW",
+    catSw: "Mobile & Software",
+    expEyebrow: "BACKGROUND & CREDENTIALS",
+    expTitle: "Leadership, Education & Licenses",
+    leadershipHeading: "Leadership & Engineering Teams",
+    eduHeading: "Education",
+    certsHeading: "Licenses & Achievements",
+    docsHeading: "Downloadable Documents",
+    skillsEyebrow: "CAPABILITIES",
+    skillsTitle: "Engineering Stack & Tools",
+    contactEyebrow: "CONTACT",
+    contactTitle: "Let's Connect",
+    contactDesc: "Available for engineering internships, defense R&D collaborations, and software projects.",
+    formName: "Name / Organization",
+    formEmail: "Email Address",
+    formMsg: "Your message...",
+    formSend: "Send Message",
+    formSending: "Sending...",
+    formOk: "Message received. I will get back to you shortly.",
+    formErr: "Could not send message. Please reach out directly via email.",
+    copied: "Copied",
+    copyEmail: "Copy",
+    rights: "All rights reserved.",
   },
 };
 
-const LangCtx = createContext<{ lang: Lang; setLang: React.Dispatch<React.SetStateAction<Lang>> }>({
-  lang: "tr",
-  setLang: () => {},
-});
+export default function PortfolioPage() {
+  const [lang, setLang] = useState<Lang>("tr");
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeCat, setActiveCat] = useState<Category>("all");
+  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
 
-const useT = (): Translations => {
-  const { lang } = useContext(LangCtx);
-  return dict[lang];
-};
+  const t = COPY[lang];
+  const isTr = lang === "tr";
 
-const glass = "backdrop-blur-xl bg-white/10 border border-white/15 shadow-[0_8px_30px_rgb(2,6,23,0.45)]";
-const pill = "px-3 py-1 rounded-full text-xs font-medium border border-white/20 bg-white/10 text-white/90";
-
-const sectionTitle = (title: string, subtitle?: string | null) => (
-  <div className="max-w-5xl mx-auto text-center mb-10">
-    <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white/95 drop-shadow-sm">{title}</h2>
-    {subtitle ? <p className="text-white/70 mt-3 max-w-2xl mx-auto">{subtitle}</p> : null}
-  </div>
-);
-
-const Logo = ({ compact }: { compact?: boolean }) => (
-  <div className="flex items-center gap-2">
-    <svg width={compact ? 20 : 24} height={compact ? 20 : 24} viewBox="0 0 24 24" className="text-teal-300">
-      <path fill="currentColor" d="M4 18V6l4.5 6L13 4v16l-4.5-6L4 18z" />
-    </svg>
-    <span className={`font-semibold text-white tracking-tight ${compact ? "text-sm" : "text-base"}`}>
-      mete<span className="text-teal-300">.dev</span>
-    </span>
-  </div>
-);
-
-const LangToggle = () => {
-  const { lang, setLang } = useContext(LangCtx);
-  return (
-    <button onClick={() => setLang(lang === "tr" ? "en" : "tr")} className={`inline-flex items-center gap-2 ${pill}`}>
-      <Globe className="w-4 h-4" />
-      {lang.toUpperCase()}
-    </button>
-  );
-};
-
-const Nav = () => {
-  const [compact, setCompact] = useState(false);
-  const t = useT();
   useEffect(() => {
-    const onScroll = () => setCompact(window.scrollY > 28);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  return (
-    <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] md:w-[80%] transition-all">
-      <div className={`flex items-center justify-between ${glass} rounded-2xl px-4 md:px-6 ${compact ? "py-2" : "py-3"}`}>
-        <a href="#home" className="inline-flex items-center">
-          <Logo compact={compact} />
-        </a>
-        <div className="hidden md:flex items-center gap-6">
-          <a href="#work" className="text-white/80 hover:text-white transition">
-            {t.navProjects}
-          </a>
-          <a href="#about" className="text-white/80 hover:text-white transition">
-            {t.navAbout}
-          </a>
-          <a href="#contact" className="text-white/80 hover:text-white transition">
-            {t.navContact}
-          </a>
-        </div>
-        <div className="flex items-center gap-2">
-          <a href="mailto:muhammetmeteaksoy@gmail.com" className={`${pill} hidden md:inline-flex items-center gap-2`}>
-            <Mail className="w-4 h-4" /> {t.ctaContact}
-          </a>
-          <a
-            href="#contact"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-900 font-semibold px-3 py-2 hover:opacity-90 transition"
-          >
-            {t.ctaQuote} <ArrowRight className="w-4 h-4" />
-          </a>
-          <LangToggle />
-        </div>
-      </div>
-    </nav>
-  );
-};
 
-const BgParticles = () => {
-  const particlesInit = useCallback(async (engine: Engine) => {
-    await loadSlim(engine);
-  }, []);
+  const filteredProjects =
+    activeCat === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === activeCat);
 
-  return (
-    <Particles
-      id="tsparticles"
-      className="absolute inset-0 -z-10"
-      init={particlesInit}
-      options={{
-        fullScreen: false,
-        background: { color: { value: "transparent" } },
-        fpsLimit: 60,
-        particles: {
-          number: { value: 70, density: { enable: true, area: 900 } },
-          color: { value: ["#2dd4bf", "#22d3ee", "#a78bfa"] },
-          opacity: { value: 0.28 },
-          size: { value: { min: 1, max: 3 } },
-          move: { enable: true, speed: 0.7 },
-          links: { enable: true, color: "#ffffff", opacity: 0.08, distance: 130 },
-        },
-        detectRetina: true,
-      }}
-    />
-  );
-};
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("muhammetmeteaksoy@gmail.com");
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  };
 
-const Hero = () => {
-  const t = useT();
-  return (
-    <section id="home" className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden">
-      <BgParticles />
-      <div className="absolute inset-0 -z-20 overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-[38rem] h-[38rem] rounded-full opacity-30 blur-3xl bg-gradient-to-tr from-teal-400 via-cyan-500 to-blue-600" />
-        <div className="absolute -bottom-16 -right-16 w-[32rem] h-[32rem] rounded-full opacity-25 blur-3xl bg-gradient-to-tr from-fuchsia-500 via-violet-600 to-indigo-600" />
-        <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-[90%] h-64 bg-gradient-to-r from-white/10 to-transparent rounded-3xl blur-2xl" />
-      </div>
-      <div className="max-w-6xl mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6 }}
-          className={`rounded-3xl p-6 md:p-10 ${glass}`}
-        >
-          <div className="flex flex-col md:flex-row items-center gap-8 md:gap-12">
-            <div className="flex-1">
-              <h1 className="text-4xl md:text-5xl font-black leading-tight text-teal-300">{t.heroTitle2}</h1>
-              <p className="text-sm md:text-base font-medium text-cyan-200/90 mt-2">{t.heroRole}</p>
-              <p className="text-white/80 mt-4 max-w-xl leading-relaxed">{t.heroDesc}</p>
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                <a
-                  href="#work"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-900 font-semibold px-5 py-3 hover:opacity-90"
-                >
-                  {t.seeWork} <ExternalLink className="w-5 h-5" />
-                </a>
-                <a
-                  href="#contact"
-                  className={`inline-flex items-center gap-2 rounded-xl ${glass} px-5 py-3 text-white hover:bg-white/20 transition`}
-                >
-                  {t.askQuote} <ArrowRight className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="flex-1 w-full"
-            >
-              <div className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden border border-white/15 bg-gradient-to-tr from-slate-900/40 to-slate-800/40">
-                <div className="absolute inset-0 grid grid-cols-3 grid-rows-3 gap-2 p-2">
-                  {[Plane, Cpu, Rocket, Radio, Bot, Shield, Smartphone, Gamepad2, Award].map((Icon, i) => (
-                    <div key={i} className="flex items-center justify-center rounded-2xl bg-white/5 hover:bg-white/10 transition-colors">
-                      <Icon className="w-9 h-9 text-white/80" />
-                    </div>
-                  ))}
-                </div>
-                <div className="absolute bottom-3 right-3 text-[10px] uppercase tracking-widest text-white/60">KTÜ SARGE • ENGINEERING</div>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-type ProjectCardProps = {
-  title: string;
-  desc: string;
-  tags: string[];
-  links: { href: string; label: string; Icon?: LucideIcon }[];
-};
-
-const ProjectCard = ({ title, desc, tags, links }: ProjectCardProps) => (
-  <motion.div whileHover={{ y: -4 }} className={`flex flex-col justify-between ${glass} rounded-2xl p-5 hover:bg-white/15 transition`}>
-    <div>
-      <h3 className="text-lg font-semibold text-white/95">{title}</h3>
-      <p className="text-white/70 mt-2 text-sm leading-relaxed">{desc}</p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {tags.map((t) => (
-          <span key={t} className={pill}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-    {links.length > 0 && (
-      <div className="mt-4 flex flex-wrap gap-2">
-        {links.map(({ href, label, Icon }) => (
-          <a
-            key={href}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className={`inline-flex items-center gap-2 ${glass} px-3 py-1.5 rounded-xl text-xs hover:bg-white/20 transition`}
-          >
-            {Icon ? <Icon className="w-3.5 h-3.5" /> : null}
-            {label}
-          </a>
-        ))}
-      </div>
-    )}
-  </motion.div>
-);
-
-const Work = () => {
-  const { lang } = useContext(LangCtx);
-  const t = useT();
-  const isTr = lang === "tr";
-
-  const projects: ProjectCardProps[] = [
-    {
-      title: isTr ? "Alaca Savaşan İHA (Sabit Kanat — Göktuğ P1 & P2)" : "Alaca Fighter UAV (Fixed-Wing — Göktuğ P1 & P2)",
-      desc: isTr
-        ? "Takım Kaptanı olarak sabit kanatlı İHA için IBVS, MPC, yörünge/kuyruk takip (goktug_pursuit_*), otonom kamikaze, TensorRT QR tespit, PX4-ROS2-Gazebo simülasyon ve yarışma sunucusu sistemlerini yönettim."
-        : "As Team Leader, led fixed-wing UAV avionics, IBVS/MPC/orbit pursuit algorithms, autonomous kamikaze, TensorRT QR detection, PX4-ROS2-Gazebo simulation, and competition server integration.",
-      tags: ["Python", "PX4", "ROS2", "Gazebo", "YOLOv8", "TensorRT", "IBVS / MPC"],
-      links: [
-        { href: "https://drive.google.com/drive/folders/1s7e_2SsF0p82TXY0rj4RI_ChHv_tzSeh?usp=drive_link", label: "Savaşan İHA Drive", Icon: ExternalLink },
-        { href: "https://drive.google.com/drive/u/0/folders/1NRYiUUpKRv_Ti12EfHXnZJlxFLEwQdU7", label: "Algoritma & Simülasyon", Icon: ExternalLink },
-      ],
-    },
-    {
-      title: isTr ? "Alkabörü İHA (Döner Kanat & Serbest Görev — Türkiye 6.'lığı)" : "Alkabörü UAV (Rotary-Wing — 6th Place in Türkiye)",
-      desc: isTr
-        ? "TEKNOFEST Uluslararası İHA Yarışması Serbest Görev kategorisinde ~690 takım arasından PSR aşamasında Türkiye 6.'lığı elde ettik. Aviyonik entegrasyon, YOLO görüntü işleme ve yer kontrol haberleşmesinde görev aldım."
-        : "Ranked 6th among ~690 teams in TEKNOFEST International UAV Competition (Free Mission PSR). Contributed to avionics integration, YOLO vision, and ground control communications.",
-      tags: ["TEKNOFEST", "Aviyonik", "YOLOv8", "Haberleşme", "Mekanik Montaj"],
-      links: [{ href: "https://www.linkedin.com/in/mete-aksoy-ktu-sarge", label: "LinkedIn", Icon: Linkedin }],
-    },
-    {
-      title: isTr ? "Çift İHA Destekli Özel Yer Kontrol İstasyonu (Dual-UAV GCS)" : "Custom Dual-UAV Ground Control Station (GCS)",
-      desc: isTr
-        ? "PyQt5, PyMAVLink ve DroneKit ile geliştirilmiş, aynı anda hem Döner Kanat (Copter) hem Sabit Kanat (Plane) İHA'ları yöneten; TCP canlı video, YOLOv8 tespit, hedef imha ve QWebChannel harita planlama sunan GCS."
-        : "Built with PyQt5, PyMAVLink, and DroneKit to control both Copter and Plane UAVs simultaneously, featuring TCP live video, YOLOv8 detection, target lock/destroy, and interactive mission planning.",
-      tags: ["Python", "PyQt5", "PyMAVLink", "DroneKit", "YOLOv8", "Jetson Nano"],
-      links: [{ href: "https://github.com/Mete-Aksoy/gcs-ground-control-station", label: "GitHub", Icon: Github }],
-    },
-    {
-      title: isTr ? "Roket Telemetri & 3B Yer Kontrol İstasyonu (Rocket GCS)" : "Rocket Telemetry & 3D Ground Control Station",
-      desc: isTr
-        ? "PyQt5, PyQtGraph, OpenGL 3B roket yönelim modeli, Folium canlı GPS haritası, FlightStageDetector (Pad/Liftoff/Apogee/İniş) ve CRC16 doğrulamalı seri port haberleşmesine sahip 6 sürümlü roket yer istasyonu."
-        : "6-version rocket GCS featuring PyQtGraph live plots, OpenGL 3D rocket attitude model, Folium live GPS map, automated flight stage detector, and CRC16 serial telemetry.",
-      tags: ["Python", "PyQt5", "OpenGL", "PyQtGraph", "Folium", "CRC16"],
-      links: [{ href: "https://github.com/Mete-Aksoy/bir_roket_tak-m-", label: "GitHub", Icon: Github }],
-    },
-    {
-      title: isTr ? "Elektronik Harp Takımı & KTÜ SARGE EXPO 2026" : "Electronic Warfare Team & KTÜ SARGE EXPO 2026",
-      desc: isTr
-        ? "Elektronik Harp Takım Kaptanı olarak yön bulma/konum belirleme, GNU Radio, RF donanım ve anten seçimi süreçlerini; Yönetim Kurulu Üyesi olarak da savunma sanayi fuarı SARGE EXPO 2026 organizasyonunu yürütmekteyim."
-        : "Leading the Electronic Warfare team on direction finding, GNU Radio, RF hardware, and antenna selection, while co-organizing the SARGE EXPO 2026 defense industry fair as a Board Member.",
-      tags: ["Elektronik Harp", "GNU Radio", "RF / Anten", "Yönetim Kurulu"],
-      links: [{ href: "https://www.linkedin.com/in/mete-aksoy-ktu-sarge", label: "LinkedIn", Icon: Linkedin }],
-    },
-    {
-      title: isTr ? "KiCad 9.0.2 Donanım & PCB Tasarımı" : "KiCad 9.0.2 Hardware & PCB Design",
-      desc: isTr
-        ? "KiCad 9.0.2 kullanılarak devre şeması (.kicad_sch), çift katmanlı PCB bakır yol yerleşimi (.kicad_pcb), DRC/ERC kural doğrulamaları ve 3 boyutlu PCB modelleme çalışmaları."
-        : "Schematic capture, two-layer PCB layout, DRC/ERC verification, and 3D board visualization built in KiCad 9.0.2.",
-      tags: ["KiCad 9.0.2", "PCB Layout", "Schematic", "DRC / ERC", "3D View"],
-      links: [{ href: "https://github.com/Mete-Aksoy/led-button-test", label: "GitHub", Icon: Github }],
-    },
-    {
-      title: isTr ? "DRSSports — Formula 1 Mobil Uygulaması & Otomasyon" : "DRSSports — Formula 1 Mobile App & Automation",
-      desc: isTr
-        ? "Formula 1 takipçileri için Dart/Flutter, Firebase ve AdMob ile geliştirilip Google Play Store'da yayınlanan mobil uygulama; ayrıca X (Twitter) ve Instagram için veri odaklı içerik botları."
-        : "End-to-end Formula 1 mobile app built with Dart/Flutter, Firebase, and AdMob on Google Play Store, paired with automated X and Instagram content bots.",
-      tags: ["Dart / Flutter", "Firebase", "Google Play", "API & Bot"],
-      links: [
-        { href: "http://drssports.com.tr/", label: "Web Sitesi", Icon: Globe },
-        { href: "https://play.google.com/store/apps/details?id=com.drssports.drs_sports_app&pcampaignid=web_share", label: "Play Store", Icon: Smartphone },
-      ],
-    },
-    {
-      title: isTr ? "Price-Taker Pro & Trendyol E-Ticaret ML Yarışması" : "Price-Taker Pro & Trendyol E-Commerce ML",
-      desc: isTr
-        ? "Python, PyQt5, SQLite3 ve BeautifulSoup4 ile gerçek zamanlı e-ticaret fiyat takip/arbitraj yazılımı; ek olarak Kaggle üzerinde sayısal tahmin ve makine öğrenmesi modelleri."
-        : "Real-time e-commerce price tracking and arbitrage desktop app (PyQt5, SQLite3, BeautifulSoup4), plus Kaggle machine learning models for Trendyol competition.",
-      tags: ["Python", "PyQt5", "SQLite3", "BeautifulSoup4", "Kaggle ML"],
-      links: [{ href: "https://github.com/Mete-Aksoy/Price-Taker-pro", label: "GitHub", Icon: Github }],
-    },
-    {
-      title: isTr ? "Unity 3D & C# Oyun Prototipleri (Survival & F1 Racing)" : "Unity 3D & C# Game Prototypes (Survival & F1 Racing)",
-      desc: isTr
-        ? "Unity ve C# ile State Machine, Animation Layers, mağaza/ekonomi sistemi ve mobil joystick içeren Survival & Trade oyunu; Blender ile özel pistli 3B F1 yarış simülasyonu."
-        : "Built a Survival & Trade game with C# State Machine, Animation Layers, economy system, and mobile joystick, plus a 3D F1 racing prototype with custom Blender tracks.",
-      tags: ["Unity 3D", "C#", "Blender", "State Machine", "3D Modeling"],
-      links: [],
-    },
-  ];
-
-  return (
-    <section id="work" className="py-16 md:py-24">
-      {sectionTitle(t.featuredTitle, t.featuredSubtitle)}
-      <div className="max-w-6xl mx-auto px-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {projects.map((proj) => (
-          <ProjectCard key={proj.title} {...proj} />
-        ))}
-      </div>
-    </section>
-  );
-};
-
-const Services = () => {
-  const t = useT();
-  return (
-    <section id="services" className="py-16 md:py-24">
-      {sectionTitle(t.servicesTitle, t.servicesSubtitle)}
-      <div className="max-w-6xl mx-auto px-4 grid md:grid-cols-3 gap-6">
-        <div className={`rounded-2xl p-6 ${glass}`}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/10 border border-white/10">
-              <Plane className="w-5 h-5 text-teal-300" />
-            </div>
-            <h3 className="text-white font-semibold">{t.s1Title}</h3>
-          </div>
-          <ul className="mt-3 space-y-2 text-white/75 text-sm">
-            {t.s1.map((it) => (
-              <li key={it} className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 mt-0.5 text-teal-300 shrink-0" />
-                <span>{it}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className={`rounded-2xl p-6 ${glass}`}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/10 border border-white/10">
-              <Cpu className="w-5 h-5 text-teal-300" />
-            </div>
-            <h3 className="text-white font-semibold">{t.s2Title}</h3>
-          </div>
-          <ul className="mt-3 space-y-2 text-white/75 text-sm">
-            {t.s2.map((it) => (
-              <li key={it} className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 mt-0.5 text-teal-300 shrink-0" />
-                <span>{it}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className={`rounded-2xl p-6 ${glass}`}>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-white/10 border border-white/10">
-              <Bot className="w-5 h-5 text-teal-300" />
-            </div>
-            <h3 className="text-white font-semibold">{t.s3Title}</h3>
-          </div>
-          <ul className="mt-3 space-y-2 text-white/75 text-sm">
-            {t.s3.map((it) => (
-              <li key={it} className="flex items-start gap-2">
-                <CheckCircle className="w-4 h-4 mt-0.5 text-teal-300 shrink-0" />
-                <span>{it}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const About = () => {
-  const t = useT();
-  return (
-    <section id="about" className="py-16 md:py-24">
-      {sectionTitle(t.aboutTitle, t.aboutSubtitle)}
-      <div className="max-w-5xl mx-auto px-4 grid md:grid-cols-3 gap-6">
-        <div className={`md:col-span-2 p-6 rounded-2xl ${glass}`}>
-          <p className="text-white/80 leading-relaxed">{t.aboutBio}</p>
-          <div className="mt-5">
-            <h4 className="text-sm font-semibold text-teal-300 mb-2">{t.certsTitle}</h4>
-            <ul className="space-y-1.5 text-sm text-white/75">
-              {t.certs.map((c) => (
-                <li key={c} className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-teal-300 shrink-0" />
-                  <span>{c}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <div className={`p-6 rounded-2xl ${glass} flex flex-col justify-between`}>
-          <div>
-            <div className="text-white/60 text-sm">{t.status}</div>
-            <div className="text-xl font-bold text-teal-300 mt-1">{t.openToWork}</div>
-            <div className="text-white/70 text-xs mt-2">KTÜ Elektrik-Elektronik Mühendisliği (%100 İngilizce)</div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <span className={pill}>Python / C++ / C#</span>
-            <span className={pill}>PX4 / ROS2 / Gazebo</span>
-            <span className={pill}>YOLOv8 / TensorRT</span>
-            <span className={pill}>KiCad 9.0.2</span>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const Contact = () => {
-  const t = useT();
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sending");
+    setFormStatus("sending");
     const form = e.currentTarget;
-    const data = new FormData(form);
     try {
       const res = await fetch("https://formspree.io/f/xzzveknr", {
         method: "POST",
-        body: data,
+        body: new FormData(form),
         headers: { Accept: "application/json" },
       });
       if (res.ok) {
-        setStatus("success");
+        setFormStatus("ok");
         form.reset();
       } else {
-        setStatus("error");
+        setFormStatus("err");
       }
     } catch {
-      setStatus("error");
+      setFormStatus("err");
     }
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24">
-      {sectionTitle(t.contactTitle, t.contactSubtitle)}
-      <div className="max-w-5xl mx-auto px-4 grid md:grid-cols-2 gap-6">
-        <div className={`p-6 rounded-2xl ${glass}`}>
-          <h3 className="text-white font-semibold">{t.shortForm}</h3>
-          <div aria-live="polite" className="mt-3 space-y-2">
-            {status === "success" && (
-              <div className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 text-emerald-200 px-3 py-2">
-                {t.submitOk}
-              </div>
-            )}
-            {status === "error" && (
-              <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 text-rose-200 px-3 py-2">
-                {t.submitFail}
-              </div>
-            )}
+    <div className="min-h-screen bg-[#072D59] text-[#DBF2FC]">
+      {/* ======================== NAVIGATION ======================== */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          scrolled
+            ? "bg-[#072D59]/88 backdrop-blur-xl border-b border-[#DBF2FC]/12 py-3 shadow-lg shadow-[#041B38]/40"
+            : "bg-transparent py-5"
+        }`}
+      >
+        <div className="max-w-6xl mx-auto px-5 md:px-8 flex items-center justify-between">
+          <a
+            href="#top"
+            className={`text-base md:text-lg font-bold tracking-tight transition-colors ${
+              scrolled ? "text-[#DBF2FC]" : "text-[#072D59]"
+            }`}
+          >
+            Muhammet Mete Aksoy
+          </a>
+
+          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium">
+            {[
+              { href: "#projects", label: t.navProjects },
+              { href: "#experience", label: t.navExp },
+              { href: "#skills", label: t.navSkills },
+              { href: "#contact", label: t.navContact },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`transition-colors ${
+                  scrolled
+                    ? "text-[#DBF2FC]/80 hover:text-white"
+                    : "text-[#072D59]/80 hover:text-[#072D59]"
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="hidden md:flex items-center gap-3">
+            <a
+              href="/Muhammet_Mete_Aksoy_CV.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                scrolled
+                  ? "border-[#DBF2FC]/25 text-[#DBF2FC] hover:bg-[#DBF2FC]/10"
+                  : "border-[#072D59]/25 text-[#072D59] hover:bg-[#072D59]/8"
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              {t.cvBtn}
+            </a>
+
+            <button
+              onClick={() => setLang(isTr ? "en" : "tr")}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                scrolled
+                  ? "border-[#DBF2FC]/25 text-[#DBF2FC] hover:bg-[#DBF2FC]/10"
+                  : "border-[#072D59]/25 text-[#072D59] hover:bg-[#072D59]/8"
+              }`}
+            >
+              <Globe className="w-3.5 h-3.5" />
+              {lang.toUpperCase()}
+            </button>
+
+            <a
+              href="#contact"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#FD6E88] text-white shadow-md shadow-[#FD6E88]/30 hover:brightness-105 transition"
+            >
+              {t.navContact}
+            </a>
           </div>
 
-          <form className="mt-4 space-y-3" onSubmit={handleSubmit} noValidate>
-            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" />
-            <input type="hidden" name="_subject" value="mete.dev — Yeni iletişim formu" />
-            <input
-              name="name"
-              className="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400"
-              placeholder="Ad / Şirket"
-            />
-            <input
-              name="email"
-              type="email"
-              required
-              className="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400"
-              placeholder="E-posta"
-            />
-            <textarea
-              name="message"
-              rows={4}
-              required
-              className="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-teal-400"
-              placeholder="Mesajınızı yazın..."
-            />
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              aria-busy={status === "sending"}
-              className="w-full rounded-xl bg-gradient-to-r from-teal-400 to-cyan-400 text-slate-900 font-semibold px-4 py-2 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {status === "sending" ? t.sending : t.send}
-            </button>
-          </form>
+          {/* Mobile Menu Toggle */}
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Menu"
+            className={`md:hidden p-2 rounded-lg ${
+              scrolled ? "text-[#DBF2FC]" : "text-[#072D59]"
+            }`}
+          >
+            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
 
-        <div className={`p-6 rounded-2xl ${glass}`}>
-          <h3 className="text-white font-semibold">{t.direct}</h3>
-          <div className="mt-3 space-y-2.5 text-white/80 text-sm">
-            <a href="mailto:muhammetmeteaksoy@gmail.com" className="flex items-center gap-2 hover:text-white transition">
-              <Mail className="w-4 h-4" /> muhammetmeteaksoy@gmail.com
-            </a>
-            <a href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white transition">
-              <Linkedin className="w-4 h-4" /> linkedin.com/in/mete-aksoy-ktu-sarge
-            </a>
-            <a href="https://github.com/Mete-Aksoy" target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white transition">
-              <Github className="w-4 h-4" /> github.com/Mete-Aksoy
-            </a>
-            <a href="tel:+905516884240" className="flex items-center gap-2 hover:text-white transition">
-              <Phone className="w-4 h-4" /> +90 551 688 42 40
-            </a>
+        {/* Mobile Dropdown */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              className="md:hidden bg-[#072D59] border-b border-[#DBF2FC]/15 px-5 pt-3 pb-5 space-y-3"
+            >
+              {[
+                { href: "#projects", label: t.navProjects },
+                { href: "#experience", label: t.navExp },
+                { href: "#skills", label: t.navSkills },
+                { href: "#contact", label: t.navContact },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-1.5 text-sm font-medium text-[#DBF2FC]/90 hover:text-white"
+                >
+                  {item.label}
+                </a>
+              ))}
+              <div className="pt-2 flex flex-wrap items-center gap-2">
+                <a
+                  href="/Muhammet_Mete_Aksoy_CV.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-[#DBF2FC]/25 text-[#DBF2FC]"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  {t.cvBtn}
+                </a>
+                <button
+                  onClick={() => setLang(isTr ? "en" : "tr")}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold border border-[#DBF2FC]/25 text-[#DBF2FC]"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  {lang.toUpperCase()}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      {/* ======================== HERO (SEAL BLUE -> NAVY BLUE + FLUTED GLASS ORB) ======================== */}
+      <section
+        id="top"
+        className="relative pt-28 md:pt-36 pb-16 md:pb-24 overflow-hidden"
+        style={{
+          background:
+            "linear-gradient(180deg, #DBF2FC 0%, #D2EEFB 36%, #5B9BD0 72%, #072D59 100%)",
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-5 md:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            {/* Left Editorial Column */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="lg:col-span-7 z-10"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#072D59]/8 border border-[#072D59]/15 text-[#072D59] text-[11px] font-semibold tracking-wider uppercase">
+                <span className="w-2 h-2 rounded-full bg-[#FD6E88]" />
+                {t.heroTag}
+              </div>
+
+              <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl leading-[1.08] tracking-tight text-[#072D59]">
+                <span className="block font-light">Muhammet</span>
+                <span
+                  className="block font-semibold italic mt-1"
+                  style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                >
+                  Mete Aksoy
+                </span>
+              </h1>
+
+              <p className="mt-5 text-base md:text-lg text-[#072D59]/80 max-w-xl leading-relaxed font-normal">
+                {t.heroSub}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#projects"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#FD6E88] text-white font-semibold text-sm shadow-lg shadow-[#FD6E88]/35 hover:translate-y-[-1px] hover:brightness-105 transition"
+                >
+                  {t.heroPrimaryCta}
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+                <a
+                  href="/Muhammet_Mete_Aksoy_Portfolyo.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl bg-[#072D59] text-[#DBF2FC] font-semibold text-sm shadow-md shadow-[#072D59]/20 hover:bg-[#0A3B73] transition"
+                >
+                  <FileText className="w-4 h-4" />
+                  {t.heroSecondaryCta}
+                </a>
+              </div>
+            </motion.div>
+
+            {/* Right Visual Sculpture: Luminous Crimson/Navy/Seal Orb + Fluted Glass */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.1 }}
+              className="lg:col-span-5 relative h-[320px] sm:h-[380px] flex items-center justify-center"
+            >
+              {/* Ambient Backlight */}
+              <div
+                className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full blur-3xl opacity-75"
+                style={{
+                  background:
+                    "radial-gradient(circle at 35% 35%, #FD6E88 0%, #5899D4 50%, #072D59 100%)",
+                }}
+              />
+
+              {/* Main 3D Sphere */}
+              <div
+                className="orb-animate relative w-60 h-60 sm:w-72 sm:h-72 rounded-full shadow-2xl overflow-hidden"
+                style={{
+                  background:
+                    "radial-gradient(circle at 28% 28%, #DBF2FC 0%, #FD6E88 34%, #1A4E85 68%, #072D59 100%)",
+                  boxShadow:
+                    "inset -18px -24px 40px rgba(4, 22, 48, 0.7), inset 14px 14px 32px rgba(255, 255, 255, 0.65), 0 25px 60px rgba(7, 45, 89, 0.35)",
+                }}
+              >
+                <div
+                  className="absolute top-6 right-8 w-28 h-20 rounded-full blur-md opacity-70"
+                  style={{
+                    background: "radial-gradient(circle, #FD6E88 0%, transparent 70%)",
+                  }}
+                />
+              </div>
+
+              {/* Fluted / Ribbed Glass Overlay Panel on Left Half */}
+              <div className="fluted-glass absolute left-4 sm:left-8 top-2 bottom-2 w-[46%] rounded-2xl pointer-events-none" />
+            </motion.div>
           </div>
-          <div className="mt-6 p-4 rounded-xl bg-white/10 border border-white/15">
-            <div className="text-white/80 text-sm">
-              <b>{t.quickStart}</b> {t.quickStartText}
+
+          {/* Core Stack Strip at Bottom of Hero */}
+          <div className="mt-14 pt-6 border-t border-[#DBF2FC]/20">
+            <div className="text-[10px] font-bold tracking-[0.2em] uppercase text-[#DBF2FC]/75 mb-3">
+              {t.stackLabel}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm md:text-base font-semibold tracking-tight text-white/95">
+              <span>PX4 & ArduPilot</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>ROS2 & Gazebo</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>YOLOv8 & TensorRT</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>PyQt5 & OpenGL</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>GNU Radio (EW)</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>KiCad 9 PCB</span>
+              <span className="text-[#FD6E88]">•</span>
+              <span>Flutter & Next.js</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-  );
-};
+      </section>
 
-const Footer = () => {
-  const t = useT();
-  return (
-    <footer className="py-10">
-      <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-        <div className="text-white/60 text-sm">{t.footerAllRights(new Date().getFullYear())}</div>
-        <div className="flex items-center gap-3 text-sm text-white/70">
-          <a href="mailto:muhammetmeteaksoy@gmail.com" className={`${glass} px-3 py-2 rounded-xl inline-flex items-center gap-2`}>
-            <Mail className="w-4 h-4" /> E-posta
-          </a>
-          <a href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge" target="_blank" rel="noreferrer" className={`${glass} px-3 py-2 rounded-xl inline-flex items-center gap-2`}>
-            <Linkedin className="w-4 h-4" /> LinkedIn
-          </a>
-          <a href="https://github.com/Mete-Aksoy" target="_blank" rel="noreferrer" className={`${glass} px-3 py-2 rounded-xl inline-flex items-center gap-2`}>
-            <Github className="w-4 h-4" /> GitHub
-          </a>
+      {/* ======================== PROJECTS (SIDE-BY-SIDE VISUAL CARDS) ======================== */}
+      <section id="projects" className="scroll-mt-24 py-20 md:py-24 bg-[#072D59]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <div className="text-xs font-bold tracking-[0.18em] uppercase text-[#FD6E88]">
+                {t.projectsEyebrow}
+              </div>
+              <h2 className="mt-2 text-3xl md:text-4xl font-bold text-white tracking-tight">
+                {t.projectsTitle}
+              </h2>
+              <p className="mt-2 text-sm md:text-base text-[#DBF2FC]/70 max-w-xl">
+                {t.projectsDesc}
+              </p>
+            </div>
+
+            {/* Category Filter Pills */}
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: "all", label: t.catAll },
+                  { id: "uav", label: t.catUav },
+                  { id: "gcs", label: t.catGcs },
+                  { id: "hw", label: t.catHw },
+                  { id: "software", label: t.catSw },
+                ] as { id: Category; label: string }[]
+              ).map((cat) => {
+                const active = activeCat === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveCat(cat.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                      active
+                        ? "bg-[#FD6E88] text-white shadow-md shadow-[#FD6E88]/25"
+                        : "bg-[#DBF2FC]/8 text-[#DBF2FC]/80 border border-[#DBF2FC]/15 hover:bg-[#DBF2FC]/15"
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Horizontal Visual + Content Cards */}
+          <div className="space-y-6">
+            {filteredProjects.map((proj, idx) => {
+              const title = isTr ? proj.titleTr : proj.titleEn;
+              const desc = isTr ? proj.descTr : proj.descEn;
+              const badge = isTr ? proj.badgeTr : proj.badgeEn;
+
+              return (
+                <motion.article
+                  key={proj.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.2) }}
+                  className="group grid md:grid-cols-12 gap-6 items-center rounded-2xl bg-[#0B386B]/65 border border-[#DBF2FC]/14 p-4 sm:p-5 hover:border-[#DBF2FC]/30 transition shadow-xl shadow-[#041A35]/30"
+                >
+                  {/* Visual Preview (Left on even, Right on odd for editorial rhythm, or consistently side-by-side) */}
+                  <div className="md:col-span-5 relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#052042] border border-[#DBF2FC]/12">
+                    <img
+                      src={proj.image}
+                      alt={title}
+                      loading="lazy"
+                      onClick={() => setLightbox({ src: proj.image, title })}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500 cursor-zoom-in"
+                    />
+                    <button
+                      onClick={() => setLightbox({ src: proj.image, title })}
+                      aria-label="Görseli Büyüt"
+                      className="absolute bottom-2.5 right-2.5 p-2 rounded-lg bg-[#072D59]/80 backdrop-blur-md text-[#DBF2FC] border border-[#DBF2FC]/20 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Concise Details Side-by-Side */}
+                  <div className="md:col-span-7 flex flex-col justify-between py-1">
+                    <div>
+                      <span className="inline-block text-[11px] font-semibold tracking-wide uppercase text-[#FD6E88]">
+                        {badge}
+                      </span>
+                      <h3 className="mt-1 text-xl sm:text-2xl font-bold text-white tracking-tight">
+                        {title}
+                      </h3>
+                      <p className="mt-2.5 text-sm sm:text-[15px] text-[#DBF2FC]/80 leading-relaxed">
+                        {desc}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {proj.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-[#DBF2FC]/10 text-[#DBF2FC] border border-[#DBF2FC]/15"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {proj.links.length > 0 && (
+                      <div className="mt-5 flex flex-wrap gap-2.5">
+                        {proj.links.map((lk) => (
+                          <a
+                            key={lk.href}
+                            href={lk.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#DBF2FC] text-[#072D59] hover:bg-white transition"
+                          >
+                            {isTr ? lk.labelTr : lk.labelEn}
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </footer>
-  );
-};
+      </section>
 
-export default function Portfolio() {
-  const [lang, setLang] = useState<Lang>("tr");
-  return (
-    <LangCtx.Provider value={{ lang, setLang }}>
-      <div className="min-h-screen w-full bg-slate-950 text-white selection:bg-teal-400/30">
-        <Nav />
-        <main>
-          <Hero />
-          <Work />
-          <Services />
-          <About />
-          <Contact />
-        </main>
-        <Footer />
-      </div>
-    </LangCtx.Provider>
+      {/* ======================== EXPERIENCE, EDUCATION & LICENSES ======================== */}
+      <section
+        id="experience"
+        className="scroll-mt-24 py-20 bg-[#052347] border-y border-[#DBF2FC]/10"
+      >
+        <div className="max-w-6xl mx-auto px-5 md:px-8">
+          <div className="mb-12">
+            <div className="text-xs font-bold tracking-[0.18em] uppercase text-[#FD6E88]">
+              {t.expEyebrow}
+            </div>
+            <h2 className="mt-2 text-3xl md:text-4xl font-bold text-white tracking-tight">
+              {t.expTitle}
+            </h2>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-8">
+            {/* Leadership Timeline */}
+            <div className="lg:col-span-7 rounded-2xl bg-[#072D59]/80 border border-[#DBF2FC]/14 p-6">
+              <h3 className="text-lg font-bold text-white mb-5">{t.leadershipHeading}</h3>
+              <div className="space-y-5 border-l-2 border-[#FD6E88]/50 pl-5">
+                {[
+                  {
+                    role: isTr
+                      ? "Elektronik Harp Takım Kaptanı"
+                      : "Electronic Warfare Team Leader",
+                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+                    date: isTr ? "09.2026 – Devam Ediyor" : "09.2026 – Present",
+                    note: isTr
+                      ? "Yön bulma/konum belirleme, RF haberleşme ve donanım birimi yönetimi."
+                      : "Direction finding, RF communications, and hardware unit leadership.",
+                  },
+                  {
+                    role: isTr ? "Yönetim Kurulu Üyesi" : "Board Member",
+                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+                    date: isTr ? "09.2025 – Devam Ediyor" : "09.2025 – Present",
+                    note: isTr
+                      ? "Teknik takım koordinasyonu ve KTÜ SARGE EXPO savunma sanayi fuarı organizasyonu."
+                      : "Technical team coordination and organizing the SARGE EXPO defense industry fair.",
+                  },
+                  {
+                    role: isTr
+                      ? "Alaca Savaşan İHA Takım Kaptanı"
+                      : "Alaca Fighter UAV Team Leader",
+                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+                    date: "08.2025 – 08.2026",
+                    note: isTr
+                      ? "Sabit kanat otonom görev algoritmaları, simülasyon ve aviyonik ekip liderliği."
+                      : "Led fixed-wing autonomous algorithms, simulation, and avionics integration.",
+                  },
+                  {
+                    role: isTr
+                      ? "Alkabörü İHA Elektrik & Yazılım Üyesi"
+                      : "Alkabörü UAV Electrical & Software Member",
+                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+                    date: "10.2024 – 07.2025",
+                    note: isTr
+                      ? "TEKNOFEST Uluslararası İHA Yarışması Serbest Görev Türkiye 6.'lığı (~690 takım)."
+                      : "Ranked 6th out of ~690 teams in TEKNOFEST International UAV Competition.",
+                  },
+                ].map((item) => (
+                  <div key={item.role} className="relative">
+                    <span className="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#FD6E88]" />
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 className="font-semibold text-white text-base">{item.role}</h4>
+                      <span className="text-xs font-medium text-[#DBF2FC]/65">{item.date}</span>
+                    </div>
+                    <div className="text-xs font-medium text-[#DBF2FC]/85 mt-0.5">{item.org}</div>
+                    <p className="text-xs sm:text-sm text-[#DBF2FC]/70 mt-1">{item.note}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Education + Certifications + Documents */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="rounded-2xl bg-[#072D59]/80 border border-[#DBF2FC]/14 p-6">
+                <h3 className="text-lg font-bold text-white mb-4">{t.eduHeading}</h3>
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="font-semibold text-white">Karadeniz Teknik Üniversitesi</h4>
+                    <span className="text-xs text-[#DBF2FC]/65">2024 – 2029</span>
+                  </div>
+                  <p className="text-sm text-[#DBF2FC]/80 mt-1">
+                    {isTr
+                      ? "Elektrik-Elektronik Mühendisliği (%100 İngilizce), Lisans"
+                      : "B.Sc. in Electrical & Electronics Engineering (100% English)"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-[#072D59]/80 border border-[#DBF2FC]/14 p-6">
+                <h3 className="text-lg font-bold text-white mb-4">{t.certsHeading}</h3>
+                <ul className="space-y-2.5 text-sm text-[#DBF2FC]/85">
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88] mt-2 shrink-0" />
+                    <span>
+                      {isTr
+                        ? "SHGM İHA-1 Ticari Pilot Lisansı"
+                        : "SHGM UAV-1 Commercial Pilot License"}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88] mt-2 shrink-0" />
+                    <span>
+                      {isTr
+                        ? "Türk Hava Kurumu Radyo Kontrollü Model Uçak (B) Sertifikası"
+                        : "THK Radio Controlled Model Aircraft (B) Certificate"}
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88] mt-2 shrink-0" />
+                    <span>
+                      {isTr
+                        ? "TÜBİTAK Millî Teknoloji Kulüpler Birliği Akademisi"
+                        : "TÜBİTAK National Technology Clubs Academy"}
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl bg-[#DBF2FC] text-[#072D59] p-6">
+                <h3 className="text-base font-bold">{t.docsHeading}</h3>
+                <p className="text-xs text-[#072D59]/75 mt-1">
+                  {isTr
+                    ? "Güncel özgeçmiş ve detaylı görsel proje portfolyosu (PDF)."
+                    : "Up-to-date resume and illustrated engineering portfolio (PDF)."}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <a
+                    href="/Muhammet_Mete_Aksoy_CV.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#072D59] text-white hover:bg-[#0B3C75] transition"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    {t.cvBtn}
+                  </a>
+                  <a
+                    href="/Muhammet_Mete_Aksoy_Portfolyo.pdf"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#FD6E88] text-white hover:brightness-105 transition"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    {t.portfolioBtn}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================== CAPABILITIES / SKILLS ======================== */}
+      <section id="skills" className="scroll-mt-24 py-20 bg-[#072D59]">
+        <div className="max-w-6xl mx-auto px-5 md:px-8">
+          <div className="mb-10">
+            <div className="text-xs font-bold tracking-[0.18em] uppercase text-[#FD6E88]">
+              {t.skillsEyebrow}
+            </div>
+            <h2 className="mt-2 text-3xl md:text-4xl font-bold text-white tracking-tight">
+              {t.skillsTitle}
+            </h2>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[
+              {
+                title: isTr ? "Otonomi & Simülasyon" : "Autonomy & Simulation",
+                items: [
+                  "PX4 & ArduPilot",
+                  "ROS2 & Gazebo",
+                  "MAVLink (PyMAVLink / DroneKit)",
+                  "IBVS & MPC Takip Algoritmaları",
+                  "MATLAB & Simulink",
+                ],
+              },
+              {
+                title: isTr ? "Yapay Zeka & Görüntü" : "Vision & Edge AI",
+                items: [
+                  "YOLOv8 (Ultralytics)",
+                  "NVIDIA TensorRT (.engine)",
+                  "OpenCV & GStreamer",
+                  "NVIDIA Jetson Nano",
+                  "Kaggle Veri Modelleme",
+                ],
+              },
+              {
+                title: isTr ? "Donanım & Elektronik Harp" : "Hardware & EW",
+                items: [
+                  "KiCad 9 (Şematik & PCB)",
+                  "GNU Radio & RF Yön Bulma",
+                  "Aviyonik Sistem Entegrasyonu",
+                  "Mikrodenetleyiciler & C/C++",
+                  "Linux (Ubuntu)",
+                ],
+              },
+              {
+                title: isTr ? "Yazılım & Arayüz" : "Software & Interfaces",
+                items: [
+                  "Python (PyQt5, PyQtGraph, OpenGL)",
+                  "Dart / Flutter (Google Play)",
+                  "TypeScript / Next.js",
+                  "C# / Unity 3D & Blender",
+                  "Git, GitHub & SQLite3",
+                ],
+              },
+            ].map((group) => (
+              <div
+                key={group.title}
+                className="rounded-2xl bg-[#0B386B]/60 border border-[#DBF2FC]/14 p-5"
+              >
+                <h3 className="text-base font-bold text-white pb-3 border-b border-[#DBF2FC]/12">
+                  {group.title}
+                </h3>
+                <ul className="mt-3 space-y-2 text-sm text-[#DBF2FC]/80">
+                  {group.items.map((skill) => (
+                    <li key={skill} className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88]" />
+                      <span>{skill}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ======================== CONTACT ======================== */}
+      <section
+        id="contact"
+        className="scroll-mt-24 py-20 bg-[#052347] border-t border-[#DBF2FC]/12"
+      >
+        <div className="max-w-6xl mx-auto px-5 md:px-8">
+          <div className="grid lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-5">
+              <div className="text-xs font-bold tracking-[0.18em] uppercase text-[#FD6E88]">
+                {t.contactEyebrow}
+              </div>
+              <h2 className="mt-2 text-3xl md:text-4xl font-bold text-white tracking-tight">
+                {t.contactTitle}
+              </h2>
+              <p className="mt-3 text-sm md:text-base text-[#DBF2FC]/75 leading-relaxed">
+                {t.contactDesc}
+              </p>
+
+              <div className="mt-7 space-y-3.5 text-sm">
+                <div className="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-[#072D59] border border-[#DBF2FC]/15">
+                  <a
+                    href="mailto:muhammetmeteaksoy@gmail.com"
+                    className="flex items-center gap-2.5 text-white hover:text-[#DBF2FC] truncate"
+                  >
+                    <Mail className="w-4 h-4 text-[#FD6E88] shrink-0" />
+                    <span className="truncate">muhammetmeteaksoy@gmail.com</span>
+                  </a>
+                  <button
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#DBF2FC]/12 text-[#DBF2FC] hover:bg-[#DBF2FC]/20 transition shrink-0 cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-300" />
+                        {t.copied}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        {t.copyEmail}
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <a
+                  href="tel:+905516884240"
+                  className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#072D59] border border-[#DBF2FC]/15 text-white hover:border-[#DBF2FC]/35 transition"
+                >
+                  <Phone className="w-4 h-4 text-[#FD6E88]" />
+                  <span>+90 551 688 42 40</span>
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-[#072D59] border border-[#DBF2FC]/15 text-white hover:border-[#DBF2FC]/35 transition"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Linkedin className="w-4 h-4 text-[#FD6E88]" />
+                    linkedin.com/in/mete-aksoy-ktu-sarge
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#DBF2FC]/60" />
+                </a>
+
+                <a
+                  href="https://github.com/Mete-Aksoy"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-[#072D59] border border-[#DBF2FC]/15 text-white hover:border-[#DBF2FC]/35 transition"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Github className="w-4 h-4 text-[#FD6E88]" />
+                    github.com/Mete-Aksoy
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#DBF2FC]/60" />
+                </a>
+
+                <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-[#072D59]/60 border border-[#DBF2FC]/10 text-[#DBF2FC]/80">
+                  <MapPin className="w-4 h-4 text-[#FD6E88]" />
+                  <span>Trabzon, Türkiye</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Clean Contact Form */}
+            <div className="lg:col-span-7 rounded-2xl bg-[#072D59] border border-[#DBF2FC]/15 p-6 sm:p-8">
+              <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
+                <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" />
+                <input type="hidden" name="_subject" value="Muhammet Mete Aksoy — Portfolyo Mesajı" />
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#DBF2FC]/80 mb-1.5">
+                      {t.formName}
+                    </label>
+                    <input
+                      name="name"
+                      required
+                      placeholder={t.formName}
+                      className="w-full rounded-xl bg-[#052347] border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/40 focus:outline-none focus:border-[#FD6E88]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#DBF2FC]/80 mb-1.5">
+                      {t.formEmail}
+                    </label>
+                    <input
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="ornek@kurum.com"
+                      className="w-full rounded-xl bg-[#052347] border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/40 focus:outline-none focus:border-[#FD6E88]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#DBF2FC]/80 mb-1.5">
+                    {isTr ? "Mesaj" : "Message"}
+                  </label>
+                  <textarea
+                    name="message"
+                    rows={5}
+                    required
+                    placeholder={t.formMsg}
+                    className="w-full rounded-xl bg-[#052347] border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/40 focus:outline-none focus:border-[#FD6E88]"
+                  />
+                </div>
+
+                {formStatus === "ok" && (
+                  <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 px-4 py-2.5 text-sm">
+                    {t.formOk}
+                  </div>
+                )}
+                {formStatus === "err" && (
+                  <div className="rounded-xl bg-[#FD6E88]/15 border border-[#FD6E88]/40 text-[#FD6E88] px-4 py-2.5 text-sm">
+                    {t.formErr}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={formStatus === "sending"}
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#FD6E88] text-white font-semibold text-sm shadow-lg shadow-[#FD6E88]/30 hover:brightness-105 disabled:opacity-60 transition cursor-pointer"
+                >
+                  {formStatus === "sending" ? t.formSending : t.formSend}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================== FOOTER ======================== */}
+      <footer className="py-8 bg-[#041B38] border-t border-[#DBF2FC]/10">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#DBF2FC]/65">
+          <div>
+            © {new Date().getFullYear()} <strong className="text-white font-semibold">Muhammet Mete Aksoy</strong>.{" "}
+            {t.rights}
+          </div>
+          <div className="flex items-center gap-5">
+            <a href="https://github.com/Mete-Aksoy" target="_blank" rel="noreferrer" className="hover:text-white transition">
+              GitHub
+            </a>
+            <a
+              href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white transition"
+            >
+              LinkedIn
+            </a>
+            <a href="/Muhammet_Mete_Aksoy_CV.pdf" target="_blank" rel="noreferrer" className="hover:text-white transition">
+              CV (PDF)
+            </a>
+          </div>
+        </div>
+      </footer>
+
+      {/* ======================== LIGHTBOX MODAL ======================== */}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightbox(null)}
+            className="fixed inset-0 z-[60] bg-[#041B38]/90 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.95 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.95 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full rounded-2xl overflow-hidden bg-[#072D59] border border-[#DBF2FC]/25 shadow-2xl"
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-[#DBF2FC]/15">
+                <span className="text-sm font-semibold text-white">{lightbox.title}</span>
+                <button
+                  onClick={() => setLightbox(null)}
+                  className="p-1.5 rounded-lg text-[#DBF2FC] hover:bg-[#DBF2FC]/10 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img src={lightbox.src} alt={lightbox.title} className="w-full max-h-[78vh] object-contain bg-[#041B38]" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
