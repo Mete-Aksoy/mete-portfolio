@@ -622,7 +622,7 @@ export default function PortfolioPage() {
         className="relative pt-28 md:pt-32 pb-0 overflow-hidden"
         style={{
           background:
-            "radial-gradient(circle at 78% 36%, rgba(253, 110, 136, 0.22) 0%, transparent 42%), radial-gradient(circle at 72% 58%, rgba(7, 45, 89, 0.16) 0%, transparent 48%), linear-gradient(180deg, #E8F7FE 0%, #DBF2FC 64%, #CBEBFA 100%)",
+            "radial-gradient(ellipse 54% 85% at 76% 54%, rgba(10, 68, 132, 0.95) 0%, rgba(19, 91, 158, 0.68) 38%, rgba(219, 242, 252, 0) 74%), radial-gradient(circle at 60% 25%, rgba(253, 110, 136, 0.16) 0%, transparent 38%), linear-gradient(105deg, #E8F7FE 0%, #DBF2FC 45%, #3C84C2 74%, #0B4382 100%)",
         }}
       >
         <div className="max-w-6xl mx-auto px-5 md:px-8">
