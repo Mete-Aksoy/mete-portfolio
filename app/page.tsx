@@ -1,15 +1,15 @@
 "use client";
-
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useRef } from "react";
+import Image from "next/image";
 import {
   ArrowUpRight,
+  ArrowDown,
+  ArrowUp,
   Github,
   Linkedin,
   Mail,
   Phone,
   MapPin,
-  Globe,
   Check,
   Copy,
   X,
@@ -17,8 +17,8 @@ import {
   Maximize2,
   Youtube,
   Smartphone,
+  Globe,
 } from "lucide-react";
-
 type Lang = "tr" | "en";
 type Category = "all" | "uav" | "gcs" | "hw" | "software";
 
@@ -355,33 +355,21 @@ const PROJECTS: ProjectItem[] = [
 const COPY = {
   tr: {
     navProjects: "Projeler",
-    navExp: "Deneyim & Eğitim",
-    navSkills: "Yetkinlikler",
+    navExp: "Deneyim",
     navContact: "İletişim",
-    heroTag: "ELEKTRİK-ELEKTRONİK MÜHENDİSLİĞİ • SAVUNMA & OTONOM SİSTEMLER",
-    heroSub:
-      "Karadeniz Teknik Üniversitesi Elektrik-Elektronik Mühendisliği (%100 İngilizce) öğrencisi. Elektronik harp donanımları, otonom İHA algoritmaları, yer kontrol istasyonları (GCS) ve uçtan uca yazılım ürünleri geliştiriyorum.",
     heroPrimaryCta: "Projeleri İncele",
     heroSecondaryCta: "İletişime Geç",
-    stackLabel: "TEKNOLOJİ EKOSİSTEMİ",
-    projectsEyebrow: "KRONOLOJİK PORTFOLYO",
-    projectsTitle: "Mühendislik & Yazılım Projeleri",
-    projectsDesc: "Güncelden eskiye tüm Ar-Ge, savunma teknolojisi, donanım ve yazılım çalışmalarım.",
-    catAll: "Tümü (11)",
+    catAll: "Tümü",
     catUav: "İHA & Otonomi",
     catGcs: "Yer Kontrol (GCS)",
-    catHw: "Elektronik Harp & Donanım",
+    catHw: "Donanım",
     catSw: "Mobil & Yazılım",
-    expEyebrow: "AKADEMİK & LİDERLİK GEÇMİŞİ",
-    expTitle: "Görevler, Eğitim & Lisanslar",
     leadershipHeading: "Liderlik & Mühendislik Takımları",
     eduHeading: "Eğitim",
     certsHeading: "Resmi Lisanslar & Başarılar",
-    skillsEyebrow: "TEKNİK YETKİNLİKLER",
-    skillsTitle: "Mühendislik Araçları & Altyapı",
-    contactEyebrow: "İLETİŞİM",
     contactTitle: "İletişime Geçin",
-    contactDesc: "Staj, Ar-Ge projeleri veya teknik iş birlikleri için doğrudan ulaşabilirsiniz.",
+    contactDesc:
+      "Staj, Ar-Ge projeleri veya teknik iş birlikleri için doğrudan ulaşabilirsiniz.",
     formName: "Ad Soyad / Kurum",
     formEmail: "E-posta Adresi",
     formMsg: "Mesajınız...",
@@ -395,33 +383,21 @@ const COPY = {
   },
   en: {
     navProjects: "Projects",
-    navExp: "Experience & Education",
-    navSkills: "Capabilities",
+    navExp: "Experience",
     navContact: "Contact",
-    heroTag: "ELECTRICAL & ELECTRONICS ENGINEERING • DEFENSE & AUTONOMOUS SYSTEMS",
-    heroSub:
-      "Electrical & Electronics Engineering (100% English) student at Karadeniz Technical University. Developing electronic warfare systems, autonomous UAV algorithms, ground control stations (GCS), and full-stack software.",
     heroPrimaryCta: "Explore Projects",
     heroSecondaryCta: "Get in Touch",
-    stackLabel: "CORE TECHNOLOGIES",
-    projectsEyebrow: "CHRONOLOGICAL PORTFOLIO",
-    projectsTitle: "Engineering & Software Projects",
-    projectsDesc: "All R&D, defense tech, hardware, and software projects ordered from newest to oldest.",
-    catAll: "All (11)",
+    catAll: "All",
     catUav: "UAV & Autonomy",
     catGcs: "Ground Control (GCS)",
     catHw: "EW & Hardware",
     catSw: "Mobile & Software",
-    expEyebrow: "BACKGROUND & CREDENTIALS",
-    expTitle: "Leadership, Education & Licenses",
     leadershipHeading: "Leadership & Engineering Teams",
     eduHeading: "Education",
     certsHeading: "Official Licenses & Achievements",
-    skillsEyebrow: "CAPABILITIES",
-    skillsTitle: "Engineering Stack & Tools",
-    contactEyebrow: "CONTACT",
     contactTitle: "Get in Touch",
-    contactDesc: "Reach out directly for engineering internships, R&D collaborations, or software projects.",
+    contactDesc:
+      "Reach out directly for engineering internships, R&D collaborations, or software projects.",
     formName: "Name / Organization",
     formEmail: "Email Address",
     formMsg: "Your message...",
@@ -436,37 +412,37 @@ const COPY = {
 };
 
 function LinkIcon({ kind }: { kind?: ProjectLink["kind"] }) {
-  if (kind === "github") return <Github className="w-3.5 h-3.5" />;
-  if (kind === "linkedin") return <Linkedin className="w-3.5 h-3.5" />;
-  if (kind === "youtube") return <Youtube className="w-3.5 h-3.5" />;
-  if (kind === "play") return <Smartphone className="w-3.5 h-3.5" />;
-  return <ArrowUpRight className="w-3.5 h-3.5" />;
+  if (kind === "github") return <Github size={16} />;
+  if (kind === "linkedin") return <Linkedin size={16} />;
+  if (kind === "youtube") return <Youtube size={16} />;
+  if (kind === "play") return <Smartphone size={16} />;
+  return <Globe size={16} />;
 }
 
 export default function PortfolioPage() {
   const [lang, setLang] = useState<Lang>("tr");
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeCat, setActiveCat] = useState<Category>("all");
-  const [lightbox, setLightbox] = useState<{ src: string; title: string } | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [formStatus, setFormStatus] = useState<"idle" | "sending" | "ok" | "err">("idle");
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "sending" | "ok" | "err"
+  >("idle");
 
   const t = COPY[lang];
   const isTr = lang === "tr";
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    onScroll();
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const filteredProjects =
-    activeCat === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === activeCat);
+    activeCat === "all"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === activeCat);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("muhammetmeteaksoy@gmail.com");
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      window.prompt(t.copyEmail, email);
+      return;
+    }
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2000);
   };
@@ -491,802 +467,410 @@ export default function PortfolioPage() {
       setFormStatus("err");
     }
   };
-
+  const roles = [
+    {
+      role: isTr
+        ? "Elektronik Harp Takım Kaptanı"
+        : "Electronic Warfare Team Leader",
+      org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+      date: isTr ? "09.2026 – Devam Ediyor" : "09.2026 – Present",
+      note: isTr
+        ? "Yön bulma/konum belirleme, RF haberleşme ve donanım birimi yönetimi."
+        : "Direction finding, RF communications, and hardware unit leadership.",
+    },
+    {
+      role: isTr ? "Yönetim Kurulu Üyesi" : "Board Member",
+      org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+      date: isTr ? "09.2025 – Devam Ediyor" : "09.2025 – Present",
+      note: isTr
+        ? "Teknik takım koordinasyonu ve KTÜ SARGE EXPO savunma sanayi fuarı organizasyonu."
+        : "Technical team coordination and organizing the SARGE EXPO defense industry summit.",
+    },
+    {
+      role: isTr
+        ? "Alaca Savaşan İHA Takım Kaptanı"
+        : "Alaca Fighter UAV Team Leader",
+      org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+      date: "08.2025 – 08.2026",
+      note: isTr
+        ? "Sabit kanat otonom görev algoritmaları, simülasyon ve aviyonik ekip liderliği."
+        : "Led fixed-wing autonomous algorithms, simulation, and avionics integration.",
+    },
+    {
+      role: isTr
+        ? "Alkabörü İHA Elektrik & Yazılım Üyesi"
+        : "Alkabörü UAV Electrical & Software Member",
+      org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
+      date: "10.2024 – 07.2025",
+      note: isTr
+        ? "TEKNOFEST Uluslararası İHA Yarışması Serbest Görev Türkiye 6.'lığı (~690 takım)."
+        : "Ranked 6th out of ~690 teams in TEKNOFEST International UAV Competition.",
+    },
+  ];
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const categories: [Category, string][] = [
+    ["all", t.catAll],
+    ["uav", t.catUav],
+    ["gcs", t.catGcs],
+    ["hw", t.catHw],
+    ["software", t.catSw],
+  ];
+  const github = "https://github.com/Mete-Aksoy";
+  const linkedin = "https://www.linkedin.com/in/mete-aksoy-ktu-sarge";
+  const email = "muhammetmeteaksoy@gmail.com";
+  const title = (p: ProjectItem) => (isTr ? p.titleTr : p.titleEn);
   return (
-    <div className="min-h-screen bg-[#DBF2FC] text-[#072D59]">
-      {/* ======================== NAVIGATION ======================== */}
+    <div id="top">
       <header
-        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "bg-[#DBF2FC]/85 backdrop-blur-xl border-b border-[#072D59]/10 py-3 shadow-sm"
-            : "bg-transparent py-5"
-        }`}
-      >
-        <div className="max-w-6xl mx-auto px-5 md:px-8 flex items-center justify-between">
-          <a
-            href="#top"
-            className="text-base md:text-lg font-extrabold tracking-tight text-[#072D59]"
-          >
-            Muhammet Mete Aksoy
-          </a>
-
-          <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold text-[#072D59]/80">
-            {[
-              { href: "#projects", label: t.navProjects },
-              { href: "#experience", label: t.navExp },
-              { href: "#skills", label: t.navSkills },
-              { href: "#contact", label: t.navContact },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="hover:text-[#FD6E88] transition-colors"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-2.5">
-            <a
-              href="https://github.com/Mete-Aksoy"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="GitHub"
-              className="p-2 rounded-full border border-[#072D59]/15 text-[#072D59] hover:bg-[#072D59] hover:text-white transition"
-            >
-              <Github className="w-4 h-4" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="LinkedIn"
-              className="p-2 rounded-full border border-[#072D59]/15 text-[#072D59] hover:bg-[#072D59] hover:text-white transition"
-            >
-              <Linkedin className="w-4 h-4" />
-            </a>
-
-            <button
-              onClick={() => setLang(isTr ? "en" : "tr")}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold border border-[#072D59]/18 text-[#072D59] hover:bg-[#072D59]/8 transition cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              {lang.toUpperCase()}
-            </button>
-
-            <a
-              href="#contact"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#FD6E88] text-white shadow-md shadow-[#FD6E88]/35 hover:brightness-105 transition"
-            >
-              {t.navContact}
-            </a>
-          </div>
-
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Menu"
-            className="md:hidden p-2 rounded-lg text-[#072D59]"
-          >
-            {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-
-        <AnimatePresence>
-          {mobileOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="md:hidden bg-[#DBF2FC]/95 backdrop-blur-xl border-b border-[#072D59]/12 px-5 pt-3 pb-5 space-y-3"
-            >
-              {[
-                { href: "#projects", label: t.navProjects },
-                { href: "#experience", label: t.navExp },
-                { href: "#skills", label: t.navSkills },
-                { href: "#contact", label: t.navContact },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-sm font-semibold text-[#072D59]"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <div className="pt-2 flex items-center gap-3">
-                <button
-                  onClick={() => setLang(isTr ? "en" : "tr")}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border border-[#072D59]/20 text-[#072D59]"
-                >
-                  <Globe className="w-3.5 h-3.5" />
-                  {lang.toUpperCase()}
-                </button>
-                <a
-                  href="#contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#FD6E88] text-white"
-                >
-                  {t.navContact}
-                </a>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
-
-      {/* ======================== HERO (SEAL BLUE + NAVY + CRIMSON + SEAMLESS PORTRAIT) ======================== */}
-      <section
-        id="top"
-        className="relative pt-28 md:pt-32 pb-0 overflow-hidden"
-        style={{
-          background:
-            "radial-gradient(circle at 78% 36%, rgba(253, 110, 136, 0.22) 0%, transparent 42%), radial-gradient(circle at 72% 58%, rgba(7, 45, 89, 0.14) 0%, transparent 48%), linear-gradient(180deg, #E8F7FE 0%, #DBF2FC 64%, #CBEBFA 100%)",
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMobileOpen(false);
         }}
       >
-        <div className="max-w-6xl mx-auto px-5 md:px-8">
-          <div className="grid lg:grid-cols-12 gap-8 items-end">
-            {/* Left Editorial Column */}
-            <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55 }}
-              className="lg:col-span-7 pb-10 lg:pb-16 z-10"
+        <div className="wrap bar">
+          <a className="brand" href="#top" onClick={() => setMobileOpen(false)}>
+            <svg viewBox="0 0 44 36" width="39" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M0 32 16 4h7l-2 15L35 4h7l-6 28h-8l4-15-14 15h-6l2-13-7 13z"
+              />
+            </svg>
+            Mete Aksoy
+          </a>
+          <nav
+            id="links"
+            className={mobileOpen ? "open" : ""}
+            onClick={() => setMobileOpen(false)}
+          >
+            <a href="#top">{isTr ? "Ana Sayfa" : "Home"}</a>
+            <a href="#projects">{t.navProjects}</a>
+            <a href="#experience">{t.navExp}</a>
+            <a className="mobile" href="#contact">
+              {t.navContact}
+            </a>
+          </nav>
+          <div className="actions">
+            <button
+              className="language"
+              aria-label={isTr ? "EN — Switch to English" : "TR — Türkçeye geç"}
+              onClick={() => {
+                const next = isTr ? "en" : "tr";
+                setLang(next);
+                document.documentElement.lang = next;
+              }}
             >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/65 backdrop-blur-md border border-[#072D59]/12 text-[#072D59] text-[11px] font-bold tracking-wider uppercase shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-[#FD6E88]" />
-                {t.heroTag}
-              </div>
-
-              <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-[#072D59]">
-                Muhammet Mete Aksoy
+              <Globe size={16} />
+              {isTr ? "EN" : "TR"}
+            </button>
+            <a className="btn outline" href="#contact">
+              {t.navContact}
+              <ArrowUpRight size={17} />
+            </a>
+            <button
+              className="mobile"
+              aria-label={isTr ? "Menü" : "Menu"}
+              aria-expanded={mobileOpen}
+              aria-controls="links"
+              onClick={() => setMobileOpen(!mobileOpen)}
+            >
+              {mobileOpen ? <X /> : <Menu />}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main onClick={() => setMobileOpen(false)}>
+        <section className="hero">
+          <div className="wrap intro">
+            <div className="bio">
+              <Image
+                className="portrait"
+                src="/mete.webp"
+                width={88}
+                height={88}
+                alt="Muhammet Mete Aksoy"
+                unoptimized
+                loading="eager"
+              />
+              <h1>
+                Muhammet
+                <br />
+                Mete Aksoy<span>.</span>
               </h1>
-
-              <p className="mt-5 text-base md:text-lg text-[#072D59]/80 max-w-xl leading-relaxed">
-                {t.heroSub}
+              <p>
+                {isTr
+                  ? "Merhabalar, ben Mete. Karadeniz Teknik Üniversitesinde Elektrik-Elektronik Mühendisliği öğrencisiyim. Otonom İHA sistemleri, elektronik harp ve yer kontrol yazılımları üzerine çalışıyorum."
+                  : "Hi, I am Mete. I study Electrical and Electronics Engineering at Karadeniz Technical University. I work on autonomous UAVs, electronic warfare and ground control software."}
               </p>
-
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <a
-                  href="#projects"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#FD6E88] text-white font-bold text-sm shadow-lg shadow-[#FD6E88]/35 hover:translate-y-[-1px] hover:brightness-105 transition"
-                >
+              <div className="cta">
+                <a className="btn" href="#projects">
                   {t.heroPrimaryCta}
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowDown size={18} />
                 </a>
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#072D59] text-[#DBF2FC] font-bold text-sm shadow-lg shadow-[#072D59]/20 hover:bg-[#0B3C75] transition"
-                >
+                <a className="btn secondary" href="#contact">
+                  <Mail size={18} />
                   {t.heroSecondaryCta}
                 </a>
               </div>
-            </motion.div>
-
-            {/* Right Visual: Transparent SOLOTÜRK F-16 + İstikbal Göklerdedir MKA Cutout */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.08 }}
-              className="lg:col-span-5 relative flex items-center justify-center pb-8 lg:pb-10"
-            >
-              <img
-                src="/projects/istikbal-cutout.png"
-                alt="İstikbal Göklerdedir - MKA"
-                className="w-full max-w-[330px] sm:max-w-[380px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_18px_32px_rgba(7,45,89,0.22)]"
-              />
-            </motion.div>
-          </div>
-        </div>
-
-        {/* Navy Blue Core Stack Strip Anchoring the Hero */}
-        <div className="relative z-30 bg-[#072D59] text-[#DBF2FC] py-5 border-y border-[#072D59]">
-          <div className="max-w-6xl mx-auto px-5 md:px-8 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#FD6E88] shrink-0">
-              {t.stackLabel}
-            </span>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs sm:text-sm font-semibold text-[#DBF2FC]/95">
-              <span>GNU Radio & EW</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>PX4 & ArduPilot</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>ROS2 & Gazebo</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>YOLOv8 & TensorRT</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>PyQt5 & OpenGL</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>KiCad 9 PCB</span>
-              <span className="text-[#FD6E88]">•</span>
-              <span>Flutter & Next.js</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ======================== PROJECTS (SEAL BLUE ATMOSPHERE + CRISP FROSTED NAVY/CRIMSON CARDS) ======================== */}
-      <section
-        id="projects"
-        className="scroll-mt-20 py-20 md:py-24 relative"
-        style={{
-          background:
-            "radial-gradient(circle at 12% 18%, rgba(253, 110, 136, 0.10) 0%, transparent 35%), radial-gradient(circle at 88% 65%, rgba(7, 45, 89, 0.08) 0%, transparent 40%), linear-gradient(180deg, #E4F5FD 0%, #DBF2FC 50%, #E9F7FE 100%)",
-        }}
-      >
-        <div className="max-w-6xl mx-auto px-5 md:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-            <div>
-              <div className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#FD6E88]">
-                {t.projectsEyebrow}
+              <div className="social">
+                <a href={github} aria-label="GitHub">
+                  <Github />
+                </a>
+                <a href={linkedin} aria-label="LinkedIn">
+                  <Linkedin />
+                </a>
+                <a href={"mailto:" + email} aria-label="Email">
+                  <Mail />
+                </a>
+                <span />
+                <MapPin size={16} />
+                Trabzon, Türkiye
               </div>
-              <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-[#072D59] tracking-tight">
-                {t.projectsTitle}
-              </h2>
-              <p className="mt-2 text-sm md:text-base text-[#072D59]/70 max-w-xl">
-                {t.projectsDesc}
-              </p>
             </div>
-
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: "all", label: t.catAll },
-                  { id: "hw", label: t.catHw },
-                  { id: "uav", label: t.catUav },
-                  { id: "gcs", label: t.catGcs },
-                  { id: "software", label: t.catSw },
-                ] as { id: Category; label: string }[]
-              ).map((cat) => {
-                const active = activeCat === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setActiveCat(cat.id)}
-                    className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
-                      active
-                        ? "bg-[#072D59] text-[#DBF2FC] shadow-md shadow-[#072D59]/20"
-                        : "bg-white/70 text-[#072D59]/80 border border-[#072D59]/12 hover:bg-white"
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
+            <Image
+              className="flight"
+              src="/flight.svg"
+              width={640}
+              height={600}
+              alt=""
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+            />
           </div>
-
-          {/* Chronological Side-by-Side Visual Project Cards */}
-          <div className="space-y-6">
-            {filteredProjects.map((proj, idx) => {
-              const title = isTr ? proj.titleTr : proj.titleEn;
-              const desc = isTr ? proj.descTr : proj.descEn;
-              const badge = isTr ? proj.badgeTr : proj.badgeEn;
-              const period = isTr ? proj.periodTr : proj.periodEn;
-
-              return (
-                <motion.article
-                  key={proj.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{ duration: 0.4, delay: Math.min(idx * 0.03, 0.18) }}
-                  className="group grid md:grid-cols-12 gap-6 items-center rounded-3xl bg-gradient-to-br from-[#C4E7FA]/95 via-[#D2EFFC]/90 to-[#E6E2F6]/88 backdrop-blur-xl border border-[#072D59]/14 p-4 sm:p-6 shadow-[0_14px_38px_rgba(7,45,89,0.09)] hover:shadow-[0_20px_48px_rgba(7,45,89,0.16)] hover:border-[#FD6E88]/50 transition"
-                >
-                  {/* Project Image */}
-                  <div className="md:col-span-5 relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#072D59] border border-[#072D59]/10 shadow-inner">
-                    <img
-                      src={proj.image}
-                      alt={title}
-                      loading="lazy"
-                      onClick={() => setLightbox({ src: proj.image, title })}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500 cursor-zoom-in"
+        </section>
+        <section id="projects">
+          <div className="wrap">
+            <div className="heading">
+              <h2>
+                {t.navProjects}
+                <span>.</span>
+              </h2>
+              <div className="filters">
+                {categories.map(([id, label]) => (
+                  <button
+                    key={id}
+                    aria-pressed={activeCat === id}
+                    onClick={() => setActiveCat(id)}
+                  >
+                    {label}
+                    {id === "all" && " (" + PROJECTS.length + ")"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="projects">
+              {filteredProjects.map((p) => (
+                <article key={p.id}>
+                  <button
+                    className="photo"
+                    aria-label={[
+                      isTr ? p.periodTr : p.periodEn,
+                      title(p),
+                      isTr ? "Görseli büyüt" : "Enlarge image",
+                    ].join(" — ")}
+                    onClick={() => {
+                      setSelected(p);
+                      dialog.current?.showModal();
+                    }}
+                  >
+                    <Image
+                      src={p.image}
+                      fill
+                      alt=""
+                      sizes="(max-width:650px) 92vw,(max-width:960px) 44vw,390px"
                     />
-                    <button
-                      onClick={() => setLightbox({ src: proj.image, title })}
-                      aria-label="Görseli Büyüt"
-                      className="absolute bottom-3 right-3 p-2 rounded-xl bg-[#072D59]/85 backdrop-blur-md text-[#DBF2FC] opacity-0 group-hover:opacity-100 transition cursor-pointer"
-                    >
-                      <Maximize2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Project Info & Direct Links */}
-                  <div className="md:col-span-7 flex flex-col justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[11px] font-extrabold tracking-wider uppercase text-[#FD6E88]">
-                          {badge}
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold ${
-                            proj.ongoing
-                              ? "bg-[#FD6E88]/15 text-[#D9385A] border border-[#FD6E88]/35"
-                              : "bg-[#072D59]/8 text-[#072D59]/75 border border-[#072D59]/12"
-                          }`}
-                        >
-                          {proj.ongoing && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88] animate-pulse" />
-                          )}
-                          {period}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-2 text-xl sm:text-2xl font-extrabold text-[#072D59] tracking-tight">
-                        {title}
-                      </h3>
-
-                      <p className="mt-2.5 text-sm sm:text-[15px] text-[#072D59]/78 leading-relaxed">
-                        {desc}
-                      </p>
-
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {proj.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#072D59]/10 text-[#072D59] border border-[#072D59]/12"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
+                    <span className={p.ongoing ? "status active" : "status"}>
+                      {isTr ? p.periodTr : p.periodEn}
+                    </span>
+                    <Maximize2 size={18} />
+                  </button>
+                  <div className="info">
+                    <small>{isTr ? p.badgeTr : p.badgeEn}</small>
+                    <h3>{title(p)}</h3>
+                    <p>{isTr ? p.descTr : p.descEn}</p>
+                    <div className="tags">
+                      {p.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
                     </div>
-
-                    <div className="mt-5 flex flex-wrap gap-2.5">
-                      {proj.links.map((lk, lIdx) => (
+                    <div className="refs">
+                      {p.links.map((l) => (
                         <a
-                          key={lk.href}
-                          href={lk.href}
+                          key={l.href}
+                          href={l.href}
                           target="_blank"
                           rel="noreferrer"
-                          className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition ${
-                            lIdx === 0
-                              ? "bg-[#072D59] text-white hover:bg-[#0B3E78] shadow-sm"
-                              : "bg-[#FD6E88] text-white hover:brightness-105 shadow-sm shadow-[#FD6E88]/25"
-                          }`}
                         >
-                          <LinkIcon kind={lk.kind} />
-                          {isTr ? lk.labelTr : lk.labelEn}
+                          <LinkIcon kind={l.kind} />
+                          {isTr ? l.labelTr : l.labelEn}
+                          <ArrowUpRight size={14} />
                         </a>
                       ))}
                     </div>
                   </div>
-                </motion.article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ======================== EXPERIENCE, EDUCATION & LICENSES (NAVY BLUE CONTRAST SECTION) ======================== */}
-      <section
-        id="experience"
-        className="scroll-mt-20 py-20 md:py-24 bg-[#072D59] text-[#DBF2FC] relative overflow-hidden"
-      >
-        <div
-          className="absolute -top-32 -right-32 w-96 h-96 rounded-full pointer-events-none opacity-20 blur-3xl"
-          style={{ background: "radial-gradient(circle, #FD6E88 0%, transparent 70%)" }}
-        />
-
-        <div className="max-w-6xl mx-auto px-5 md:px-8 relative z-10">
-          <div className="mb-12">
-            <div className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#FD6E88]">
-              {t.expEyebrow}
+                </article>
+              ))}
             </div>
-            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              {t.expTitle}
-            </h2>
           </div>
-
-          <div className="grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 rounded-3xl bg-white/7 backdrop-blur-md border border-[#DBF2FC]/15 p-6 sm:p-8">
-              <h3 className="text-lg font-bold text-white mb-6">{t.leadershipHeading}</h3>
-              <div className="space-y-6 border-l-2 border-[#FD6E88]/60 pl-5">
-                {[
-                  {
-                    role: isTr
-                      ? "Elektronik Harp Takım Kaptanı"
-                      : "Electronic Warfare Team Leader",
-                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
-                    date: isTr ? "09.2026 – Devam Ediyor" : "09.2026 – Present",
-                    note: isTr
-                      ? "Yön bulma/konum belirleme, RF haberleşme ve donanım birimi yönetimi."
-                      : "Direction finding, RF communications, and hardware unit leadership.",
-                  },
-                  {
-                    role: isTr ? "Yönetim Kurulu Üyesi" : "Board Member",
-                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
-                    date: isTr ? "09.2025 – Devam Ediyor" : "09.2025 – Present",
-                    note: isTr
-                      ? "Teknik takım koordinasyonu ve KTÜ SARGE EXPO savunma sanayi fuarı organizasyonu."
-                      : "Technical team coordination and organizing the SARGE EXPO defense industry summit.",
-                  },
-                  {
-                    role: isTr
-                      ? "Alaca Savaşan İHA Takım Kaptanı"
-                      : "Alaca Fighter UAV Team Leader",
-                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
-                    date: "08.2025 – 08.2026",
-                    note: isTr
-                      ? "Sabit kanat otonom görev algoritmaları, simülasyon ve aviyonik ekip liderliği."
-                      : "Led fixed-wing autonomous algorithms, simulation, and avionics integration.",
-                  },
-                  {
-                    role: isTr
-                      ? "Alkabörü İHA Elektrik & Yazılım Üyesi"
-                      : "Alkabörü UAV Electrical & Software Member",
-                    org: "KTÜ Savunma ve Ar-Ge Topluluğu (SARGE)",
-                    date: "10.2024 – 07.2025",
-                    note: isTr
-                      ? "TEKNOFEST Uluslararası İHA Yarışması Serbest Görev Türkiye 6.'lığı (~690 takım)."
-                      : "Ranked 6th out of ~690 teams in TEKNOFEST International UAV Competition.",
-                  },
-                ].map((item) => (
-                  <div key={item.role} className="relative">
-                    <span className="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#FD6E88]" />
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h4 className="font-bold text-white text-base">{item.role}</h4>
-                      <span className="text-xs font-semibold text-[#DBF2FC]/70">{item.date}</span>
-                    </div>
-                    <div className="text-xs font-semibold text-[#FD6E88] mt-0.5">{item.org}</div>
-                    <p className="text-xs sm:text-sm text-[#DBF2FC]/80 mt-1">{item.note}</p>
+        </section>
+        <section id="experience">
+          <div className="wrap">
+            <h2>
+              {isTr ? "Deneyim ve Eğitim" : "Experience & Education"}
+              <span>.</span>
+            </h2>
+            <div className="split">
+              <div>
+                {roles.map((r) => (
+                  <div className="role" key={r.role}>
+                    <small>{r.date}</small>
+                    <h3>{r.role}</h3>
+                    <strong>{r.org}</strong>
+                    <p>{r.note}</p>
                   </div>
                 ))}
               </div>
-            </div>
-
-            <div className="lg:col-span-5 space-y-6">
-              <div className="rounded-3xl bg-[#DBF2FC] text-[#072D59] p-6 sm:p-7 shadow-lg">
-                <h3 className="text-lg font-extrabold mb-3">{t.eduHeading}</h3>
-                <div className="flex items-baseline justify-between gap-2">
-                  <h4 className="font-bold text-base">Karadeniz Teknik Üniversitesi</h4>
-                  <span className="text-xs font-bold text-[#072D59]/70">2024 – 2029</span>
-                </div>
-                <p className="text-sm font-medium text-[#072D59]/85 mt-1">
+              <aside>
+                <h3>{t.eduHeading}</h3>
+                <strong>Karadeniz Teknik Üniversitesi</strong>
+                <p>2024 – 2029</p>
+                <p>
                   {isTr
                     ? "Elektrik-Elektronik Mühendisliği (%100 İngilizce), Lisans"
                     : "B.Sc. in Electrical & Electronics Engineering (100% English)"}
                 </p>
-              </div>
-
-              <div className="rounded-3xl bg-white/7 backdrop-blur-md border border-[#DBF2FC]/15 p-6 sm:p-7">
-                <h3 className="text-lg font-bold text-white mb-4">{t.certsHeading}</h3>
-                <ul className="space-y-3 text-sm text-[#DBF2FC]/90">
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#FD6E88] mt-1.5 shrink-0" />
-                    <span>
-                      {isTr
-                        ? "TEKNOFEST Uluslararası İHA Yarışması — Türkiye 6.'lığı"
-                        : "TEKNOFEST International UAV Competition — 6th Place in Türkiye"}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#FD6E88] mt-1.5 shrink-0" />
-                    <span>
-                      {isTr
-                        ? "SHGM İHA-1 Ticari Pilot Lisansı"
-                        : "SHGM UAV-1 Commercial Pilot License"}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#FD6E88] mt-1.5 shrink-0" />
-                    <span>
-                      {isTr
-                        ? "Türk Hava Kurumu Radyo Kontrollü Model Uçak (B) Sertifikası"
-                        : "THK Radio Controlled Model Aircraft (B) Certificate"}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="w-2 h-2 rounded-full bg-[#FD6E88] mt-1.5 shrink-0" />
-                    <span>
-                      {isTr
-                        ? "TÜBİTAK Millî Teknoloji Kulüpler Birliği Akademisi"
-                        : "TÜBİTAK National Technology Clubs Academy"}
-                    </span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ======================== CAPABILITIES / SKILLS (SEAL BLUE HARMONY) ======================== */}
-      <section
-        id="skills"
-        className="scroll-mt-20 py-20 bg-[#DBF2FC]"
-      >
-        <div className="max-w-6xl mx-auto px-5 md:px-8">
-          <div className="mb-10">
-            <div className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#FD6E88]">
-              {t.skillsEyebrow}
-            </div>
-            <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-[#072D59] tracking-tight">
-              {t.skillsTitle}
-            </h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {[
-              {
-                title: isTr ? "Elektronik Harp & Donanım" : "EW & Hardware",
-                items: [
-                  "GNU Radio & RF Yön Bulma",
-                  "KiCad 9 (Şematik & PCB)",
-                  "Aviyonik Sistem Entegrasyonu",
-                  "Mikrodenetleyiciler & C/C++",
-                  "Linux (Ubuntu)",
-                ],
-              },
-              {
-                title: isTr ? "Otonomi & Simülasyon" : "Autonomy & Simulation",
-                items: [
-                  "PX4 & ArduPilot",
-                  "ROS2 & Gazebo",
-                  "MAVLink (PyMAVLink / DroneKit)",
-                  "IBVS & MPC Takip Algoritmaları",
-                  "MATLAB & Simulink",
-                ],
-              },
-              {
-                title: isTr ? "Yapay Zeka & Görüntü" : "Vision & Edge AI",
-                items: [
-                  "YOLOv8 (Ultralytics)",
-                  "NVIDIA TensorRT (.engine)",
-                  "OpenCV & GStreamer",
-                  "NVIDIA Jetson Nano",
-                  "Kaggle Veri Modelleme",
-                ],
-              },
-              {
-                title: isTr ? "Yazılım & Arayüz" : "Software & Interfaces",
-                items: [
-                  "Python (PyQt5, PyQtGraph, OpenGL)",
-                  "Dart / Flutter (Google Play)",
-                  "TypeScript / Next.js",
-                  "C# / Unity 3D & Blender",
-                  "Git, GitHub & SQLite3",
-                ],
-              },
-            ].map((group) => (
-              <div
-                key={group.title}
-                className="rounded-3xl bg-white/75 backdrop-blur-lg border border-white p-6 shadow-[0_10px_30px_rgba(7,45,89,0.06)]"
-              >
-                <h3 className="text-base font-extrabold text-[#072D59] pb-3 border-b border-[#072D59]/10">
-                  {group.title}
-                </h3>
-                <ul className="mt-3.5 space-y-2.5 text-sm font-medium text-[#072D59]/80">
-                  {group.items.map((skill) => (
-                    <li key={skill} className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FD6E88] shrink-0" />
-                      <span>{skill}</span>
+                <div>
+                  <h3>{t.certsHeading}</h3>
+                  <ul>
+                    <li>
+                      <span>
+                        {isTr
+                          ? "TEKNOFEST Uluslararası İHA Yarışması — Türkiye 6.'lığı"
+                          : "TEKNOFEST International UAV Competition — 6th Place in Türkiye"}
+                      </span>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                    <li>
+                      <span>
+                        {isTr
+                          ? "SHGM İHA-1 Ticari Pilot Lisansı"
+                          : "SHGM UAV-1 Commercial Pilot License"}
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        {isTr
+                          ? "Türk Hava Kurumu Radyo Kontrollü Model Uçak (B) Sertifikası"
+                          : "THK Radio Controlled Model Aircraft (B) Certificate"}
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        {isTr
+                          ? "TÜBİTAK Millî Teknoloji Kulüpler Birliği Akademisi"
+                          : "TÜBİTAK National Technology Clubs Academy"}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
           </div>
-        </div>
-      </section>
-
-      {/* ======================== CONTACT (SEAL BLUE + NAVY CARD) ======================== */}
-      <section
-        id="contact"
-        className="scroll-mt-20 py-20 bg-[#E6F5FD] border-t border-[#072D59]/8"
-      >
-        <div className="max-w-6xl mx-auto px-5 md:px-8">
-          <div className="grid lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-5">
-              <div className="text-xs font-extrabold tracking-[0.18em] uppercase text-[#FD6E88]">
-                {t.contactEyebrow}
-              </div>
-              <h2 className="mt-2 text-3xl md:text-4xl font-extrabold text-[#072D59] tracking-tight">
+        </section>
+        <section id="contact">
+          <div className="wrap split">
+            <div>
+              <h2>
                 {t.contactTitle}
+                <span>.</span>
               </h2>
-              <p className="mt-3 text-sm md:text-base text-[#072D59]/75 leading-relaxed">
-                {t.contactDesc}
-              </p>
-
-              <div className="mt-7 space-y-3 text-sm">
-                <div className="flex items-center justify-between gap-2 p-3.5 rounded-2xl bg-white/80 border border-[#072D59]/10 shadow-sm">
-                  <a
-                    href="mailto:muhammetmeteaksoy@gmail.com"
-                    className="flex items-center gap-2.5 font-semibold text-[#072D59] hover:text-[#FD6E88] truncate transition"
-                  >
-                    <Mail className="w-4 h-4 text-[#FD6E88] shrink-0" />
-                    <span className="truncate">muhammetmeteaksoy@gmail.com</span>
+              <p>{t.contactDesc}</p>
+              <div className="details">
+                <div>
+                  <a href={"mailto:" + email}>
+                    <Mail />
+                    {email}
                   </a>
-                  <button
-                    onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#072D59] text-white hover:bg-[#0B3E78] transition shrink-0 cursor-pointer"
-                  >
-                    {copiedEmail ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-300" />
-                        {t.copied}
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        {t.copyEmail}
-                      </>
-                    )}
+                  <button aria-label={t.copyEmail} onClick={handleCopyEmail}>
+                    {copiedEmail ? <Check /> : <Copy />}
                   </button>
                 </div>
-
-                <a
-                  href="tel:+905516884240"
-                  className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/80 border border-[#072D59]/10 font-semibold text-[#072D59] hover:border-[#FD6E88] transition shadow-sm"
-                >
-                  <Phone className="w-4 h-4 text-[#FD6E88]" />
-                  <span>+90 551 688 42 40</span>
+                <a href="tel:+905516884240">
+                  <Phone />
+                  +90 551 688 42 40
                 </a>
-
-                <a
-                  href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-[#072D59]/10 font-semibold text-[#072D59] hover:border-[#FD6E88] transition shadow-sm"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Linkedin className="w-4 h-4 text-[#FD6E88]" />
-                    linkedin.com/in/mete-aksoy-ktu-sarge
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-[#072D59]/50" />
+                <a href={linkedin}>
+                  <Linkedin />
+                  LinkedIn
                 </a>
-
-                <a
-                  href="https://github.com/Mete-Aksoy"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between p-3.5 rounded-2xl bg-white/80 border border-[#072D59]/10 font-semibold text-[#072D59] hover:border-[#FD6E88] transition shadow-sm"
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Github className="w-4 h-4 text-[#FD6E88]" />
-                    github.com/Mete-Aksoy
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-[#072D59]/50" />
+                <a href={github}>
+                  <Github />
+                  GitHub
                 </a>
-
-                <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-white/55 border border-[#072D59]/8 font-medium text-[#072D59]/75">
-                  <MapPin className="w-4 h-4 text-[#FD6E88]" />
-                  <span>Trabzon, Türkiye</span>
-                </div>
               </div>
             </div>
-
-            {/* Navy Blue Contact Card */}
-            <div className="lg:col-span-7 rounded-3xl bg-[#072D59] text-[#DBF2FC] p-6 sm:p-8 shadow-xl shadow-[#072D59]/15">
-              <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
-                <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" className="hidden" />
-                <input type="hidden" name="_subject" value="Muhammet Mete Aksoy — Portfolyo Mesajı" />
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#DBF2FC]/85 mb-1.5">
-                      {t.formName}
-                    </label>
-                    <input
-                      name="name"
-                      required
-                      placeholder={t.formName}
-                      className="w-full rounded-xl bg-white/8 border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/45 focus:outline-none focus:border-[#FD6E88]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#DBF2FC]/85 mb-1.5">
-                      {t.formEmail}
-                    </label>
-                    <input
-                      name="email"
-                      type="email"
-                      required
-                      placeholder="ornek@kurum.com"
-                      className="w-full rounded-xl bg-white/8 border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/45 focus:outline-none focus:border-[#FD6E88]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-[#DBF2FC]/85 mb-1.5">
-                    {isTr ? "Mesaj" : "Message"}
-                  </label>
-                  <textarea
-                    name="message"
-                    rows={5}
-                    required
-                    placeholder={t.formMsg}
-                    className="w-full rounded-xl bg-white/8 border border-[#DBF2FC]/20 px-4 py-3 text-sm text-white placeholder-[#DBF2FC]/45 focus:outline-none focus:border-[#FD6E88]"
-                  />
-                </div>
-
-                {formStatus === "ok" && (
-                  <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 px-4 py-2.5 text-sm">
-                    {t.formOk}
-                  </div>
-                )}
-                {formStatus === "err" && (
-                  <div className="rounded-xl bg-[#FD6E88]/20 border border-[#FD6E88]/40 text-[#FD6E88] px-4 py-2.5 text-sm">
-                    {t.formErr}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={formStatus === "sending"}
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#FD6E88] text-white font-bold text-sm shadow-lg shadow-[#FD6E88]/30 hover:brightness-105 disabled:opacity-60 transition cursor-pointer"
-                >
-                  {formStatus === "sending" ? t.formSending : t.formSend}
-                </button>
-              </form>
-            </div>
+            <form onSubmit={handleFormSubmit}>
+              <label>
+                {t.formName}
+                <input name="name" autoComplete="name" required />
+              </label>
+              <label>
+                {t.formEmail}
+                <input
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                />
+              </label>
+              <label>
+                {isTr ? "Mesaj" : "Message"}
+                <textarea name="message" rows={4} required />
+              </label>
+              <div role="status">
+                {formStatus === "ok"
+                  ? t.formOk
+                  : formStatus === "err"
+                    ? t.formErr
+                    : null}
+              </div>
+              <button className="btn" disabled={formStatus === "sending"}>
+                {formStatus === "sending" ? t.formSending : t.formSend}
+                <ArrowUpRight size={18} />
+              </button>
+            </form>
           </div>
-        </div>
-      </section>
-
-      {/* ======================== FOOTER ======================== */}
-      <footer className="py-8 bg-[#072D59] text-[#DBF2FC]">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#DBF2FC]/75">
-          <div>
-            © {new Date().getFullYear()}{" "}
-            <strong className="text-white font-bold">Muhammet Mete Aksoy</strong>. {t.rights}
-          </div>
-          <div className="flex items-center gap-5 font-semibold">
-            <a href="https://github.com/Mete-Aksoy" target="_blank" rel="noreferrer" className="hover:text-[#FD6E88] transition">
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/mete-aksoy-ktu-sarge"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#FD6E88] transition"
-            >
-              LinkedIn
-            </a>
-            <a href="mailto:muhammetmeteaksoy@gmail.com" className="hover:text-[#FD6E88] transition">
-              E-posta
-            </a>
-          </div>
-        </div>
+        </section>
+      </main>
+      <footer className="wrap">
+        © {new Date().getFullYear()} Muhammet Mete Aksoy. {t.rights}
+        <a href="#top" aria-label={isTr ? "Başa dön" : "Back to top"}>
+          <ArrowUp />
+        </a>
       </footer>
-
-      {/* ======================== LIGHTBOX MODAL ======================== */}
-      <AnimatePresence>
-        {lightbox && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightbox(null)}
-            className="fixed inset-0 z-[60] bg-[#072D59]/90 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.95 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.95 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-w-4xl w-full rounded-2xl overflow-hidden bg-white border border-[#DBF2FC] shadow-2xl"
-            >
-              <div className="flex items-center justify-between px-4 py-3 bg-[#072D59] text-white">
-                <span className="text-sm font-bold">{lightbox.title}</span>
-                <button
-                  onClick={() => setLightbox(null)}
-                  className="p-1.5 rounded-lg text-[#DBF2FC] hover:bg-white/10 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <img
-                src={lightbox.src}
-                alt={lightbox.title}
-                className="w-full max-h-[78vh] object-contain bg-[#041B38]"
-              />
-            </motion.div>
-          </motion.div>
+      <dialog
+        ref={dialog}
+        aria-label={selected ? title(selected) : ""}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dialog.current?.close();
+        }}
+        onClose={() => setSelected(null)}
+      >
+        <button
+          aria-label={isTr ? "Kapat" : "Close"}
+          onClick={() => dialog.current?.close()}
+        >
+          <X />
+        </button>
+        {selected && (
+          <Image
+            src={selected.image}
+            width={1440}
+            height={960}
+            alt={title(selected)}
+            unoptimized
+          />
         )}
-      </AnimatePresence>
+      </dialog>
     </div>
   );
 }
